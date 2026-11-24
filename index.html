@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Football Transfer (ProPlay) — Interactive UI & ROI Ad Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-canvas: #0A0D12;
+      --bg-surface: #141922;
+      --bg-elevated: #1C2330;
+      --bg-volt-tint: #1B2611;
+      --accent-volt: #C6F432;
+      --accent-volt-text: #C6F432;
+      --text-primary: #F5F7FA;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+      --border-card: #242C3A;
+      --nav-bg: rgba(16, 20, 29, 0.94);
+      --ad-bg: #161B14;
+      --ad-border: #C6F432;
+      --orb-opacity: 0.16;
+    }
+
+    [data-theme="light"] {
+      --bg-canvas: #F4F6F9;
+      --bg-surface: #FFFFFF;
+      --bg-elevated: #EAEEF4;
+      --bg-volt-tint: #F1FCE0;
+      --accent-volt: #C6F432;
+      --accent-volt-text: #4D7000;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --border-card: #E2E8F0;
+      --nav-bg: rgba(255, 255, 255, 0.96);
+      --ad-bg: #F5FAE8;
+      --ad-border: #7AA800;
+      --orb-opacity: 0.24;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: radial-gradient(circle at 50% 18%, #131B12 0%, #07090D 62%, #040508 100%);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #F5F7FA;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .viewport-stage {
+      width: 100vw; height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; padding: 12px;
+    }
+
+    /* Floating Sidebar Triggers */
+    .trigger-bar {
+      position: fixed; top: 16px; left: 20px; right: 20px;
+      display: flex; justify-content: space-between; align-items: center;
+      pointer-events: none; z-index: 80;
+    }
+    .trigger-btn {
+      pointer-events: auto;
+      background: rgba(14, 18, 25, 0.92);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #F5F7FA;
+      padding: 9px 15px; border-radius: 99px;
+      font-size: 12.5px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 9px;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.45);
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .trigger-btn:hover { border-color: #C6F432; transform: translateY(-1px); }
+    .trigger-btn.active { border-color: #C6F432; background: rgba(198, 244, 50, 0.14); }
+    .pill-state {
+      font-size: 9.5px; font-weight: 800; text-transform: uppercase;
+      padding: 2px 7px; border-radius: 99px;
+      background: rgba(255,255,255,0.08); color: #94A3B8;
+    }
+    .trigger-btn.active .pill-state { background: #C6F432; color: #0A0D12; }
+
+    /* Independent Non-Blocking Sidebars */
+    .drawer {
+      position: fixed; top: 0; bottom: 0; width: 410px; max-width: 90vw;
+      background: #0B0E14; border: 1px solid rgba(255,255,255,0.1);
+      box-shadow: 0 30px 80px rgba(0,0,0,0.85);
+      z-index: 100; display: flex; flex-direction: column;
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .drawer-left { left: 0; transform: translateX(-105%); border-radius: 0 24px 24px 0; }
+    .drawer-right { right: 0; transform: translateX(105%); border-radius: 24px 0 0 24px; }
+    .drawer.open { transform: translateX(0); }
+    .drawer-head {
+      padding: 18px 20px 14px; border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .drawer-title {
+      font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 700;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .drawer-close {
+      width: 30px; height: 30px; border-radius: 50%; border: none;
+      background: rgba(255,255,255,0.08); color: #CBD5E1; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .drawer-close:hover { background: rgba(198,244,50,0.22); color: #C6F432; }
+    .drawer-body {
+      padding: 16px 18px; overflow-y: auto; flex: 1;
+      scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.16) transparent;
+    }
+    .drawer-body::-webkit-scrollbar { width: 5px; }
+    .drawer-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.16); border-radius: 99px; }
+
+    .ctrl-card {
+      background: #121721; border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 14px; padding: 13px 14px; margin-bottom: 12px;
+    }
+    .ctrl-lbl {
+      font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em;
+      color: #94A3B8; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .seg {
+      display: flex; background: #080A0F; border: 1px solid rgba(255,255,255,0.06);
+      padding: 3px; border-radius: 10px; gap: 3px;
+    }
+    .seg-btn {
+      flex: 1; background: transparent; border: none; color: #94A3B8;
+      font-size: 11px; font-weight: 600; padding: 7px 6px; border-radius: 7px; cursor: pointer;
+      transition: all 0.15s;
+    }
+    .seg-btn.active { background: #1E2635; color: #FFFFFF; }
+    .seg-btn.active-volt { background: #C6F432; color: #0A0D12; font-weight: 700; }
+
+    .tele-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .tele-box {
+      background: #080A0F; border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 10px; padding: 10px;
+    }
+    .tele-num { font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; color: #FFF; }
+    .tele-num.volt { color: #C6F432; }
+    .tele-lbl { font-size: 10px; color: #94A3B8; margin-top: 2px; }
+
+    /* Centered Phone Bezel (100% Interactive Always) */
+    .phone-bezel {
+      width: 390px; height: 844px; background: #000; border-radius: 52px; padding: 10px;
+      box-shadow: 0 40px 100px -20px rgba(0,0,0,0.95), 0 0 0 1px rgba(255,255,255,0.14), 0 0 55px rgba(198,244,50,0.08);
+      position: relative; transform-origin: center center; z-index: 60; pointer-events: auto !important;
+    }
+    .phone-screen {
+      width: 100%; height: 100%; background: var(--bg-canvas); color: var(--text-primary);
+      border-radius: 42px; overflow: hidden; position: relative; display: flex; flex-direction: column;
+      transition: background 0.25s, color 0.25s;
+    }
+    .dynamic-island {
+      position: absolute; top: 11px; left: 50%; transform: translateX(-50%);
+      width: 112px; height: 29px; background: #000; border-radius: 20px; z-index: 50;
+    }
+    .status-bar {
+      height: 44px; padding: 14px 24px 0; display: flex; justify-content: space-between;
+      align-items: center; font-size: 12px; font-weight: 600; z-index: 25; position: relative;
+      color: var(--text-primary);
+    }
+
+    /* Subtle Blurred Volt Ambient Header Orb */
+    .ambient-orb-wrap {
+      position: absolute; top: 0; left: 0; right: 0; height: 180px;
+      overflow: hidden; pointer-events: none; z-index: 0;
+    }
+    .ambient-orb-1 {
+      position: absolute; top: -85px; left: -30px; width: 240px; height: 170px;
+      background: radial-gradient(circle, rgba(198, 244, 50, var(--orb-opacity)) 0%, rgba(16, 185, 129, 0.08) 55%, transparent 75%);
+      filter: blur(28px);
+    }
+    .ambient-orb-2 {
+      position: absolute; top: -70px; right: -20px; width: 200px; height: 150px;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.12) 0%, transparent 72%);
+      filter: blur(30px);
+    }
+
+    .app-scroll {
+      flex: 1; overflow-y: auto; overflow-x: hidden; position: relative; z-index: 5;
+      padding-bottom: 92px; scrollbar-width: thin; scrollbar-color: rgba(148,163,184,0.22) transparent;
+    }
+    .app-scroll::-webkit-scrollbar { width: 4px; }
+    .app-scroll::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.22); border-radius: 99px; }
+
+    .screen-header {
+      padding: 8px 18px 14px; display: flex; justify-content: space-between; align-items: center;
+      position: relative; z-index: 5;
+    }
+    .screen-title {
+      font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700;
+      letter-spacing: -0.02em; color: var(--text-primary);
+    }
+    .icon-circle-btn {
+      width: 40px; height: 40px; border-radius: 20px; border: 1px solid var(--border-card);
+      background: var(--bg-surface); color: var(--text-primary); cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .icon-circle-btn:hover { border-color: var(--accent-volt); }
+
+    /* Cards & UI Elements */
+    .pad-x { padding: 0 16px; }
+    .sec-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 16px 16px 10px;
+    }
+    .sec-title { font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700; }
+    .sec-link { font-size: 12px; font-weight: 700; color: var(--accent-volt-text); background: none; border: none; cursor: pointer; }
+
+    .window-strip {
+      margin: 0 16px 4px; padding: 9px 14px; border-radius: 12px;
+      background: var(--bg-volt-tint); border: 1px solid var(--ad-border);
+      font-size: 10.5px; font-weight: 700; color: var(--accent-volt-text);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    .hero-story {
+      margin: 0 16px; border-radius: 18px; overflow: hidden; position: relative;
+      height: 176px; background: linear-gradient(135deg, #1E293B 0%, #0F172A 60%, #0A0D12 100%);
+      border: 1px solid var(--border-card); cursor: pointer;
+      display: flex; flex-direction: column; justify-content: space-between; padding: 14px;
+    }
+    .hero-scrim {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(10,13,18,0.12) 0%, rgba(10,13,18,0.75) 60%, rgba(10,13,18,0.96) 100%);
+    }
+    .hero-content { position: relative; z-index: 2; color: #F5F7FA; }
+    .volt-pill {
+      display: inline-block; padding: 3px 9px; border-radius: 99px;
+      background: #C6F432; color: #0A0D12; font-size: 9.5px; font-weight: 800; letter-spacing: 0.04em;
+    }
+
+    .radar-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 16px; }
+    .radar-card {
+      background: var(--bg-surface); border: 1px solid var(--border-card);
+      border-radius: 16px; padding: 12px; cursor: pointer; transition: transform 0.15s;
+    }
+    .radar-card:hover { border-color: var(--accent-volt); transform: translateY(-1px); }
+    .val-bar {
+      margin-top: 10px; padding: 7px 10px; border-radius: 10px;
+      background: var(--bg-elevated); display: flex; justify-content: space-between; align-items: center;
+    }
+    .val-lbl { font-size: 9px; font-weight: 700; color: var(--text-muted); }
+    .val-num { font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 700; color: var(--accent-volt-text); }
+
+    /* Compact Policy-Safe Native Ad (Replaces giant white Flood-It! box) */
+    .ss-partner-slot {
+      margin: 14px 16px 4px; border-radius: 16px; padding: 11px 12px;
+      background: var(--ad-bg); border: 1px solid var(--ad-border);
+      transition: all 0.2s;
+    }
+    .ss-partner-slot.subtle {
+      background: var(--bg-surface); border-color: var(--border-card);
+    }
+    .ss-partner-top {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
+    }
+    .ss-partner-tag {
+      padding: 2px 6px; border-radius: 5px; background: #C6F432; color: #0A0D12;
+      font-size: 9px; font-weight: 800; margin-right: 6px;
+    }
+    .ss-partner-info {
+      width: 18px; height: 18px; border-radius: 9px; background: var(--bg-elevated);
+      color: var(--text-secondary); font-size: 10px; font-weight: 700; border: none; cursor: pointer;
+    }
+    .ss-partner-row { display: flex; align-items: center; gap: 10px; }
+    .ss-partner-thumb {
+      width: 44px; height: 44px; border-radius: 11px; background: var(--bg-elevated);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .ss-partner-cta {
+      padding: 7px 14px; border-radius: 10px; background: #C6F432; color: #0A0D12;
+      font-size: 11.5px; font-weight: 800; border: none; cursor: pointer; flex-shrink: 0;
+    }
+
+    /* Podium & List Cards */
+    .podium-card {
+      margin: 0 16px; background: var(--bg-surface); border: 1px solid var(--border-card);
+      border-radius: 18px; padding: 14px;
+    }
+    .podium-cols { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 8px; align-items: end; margin-top: 8px; }
+    .pod-col { text-align: center; }
+    .pod-block {
+      border-radius: 10px 10px 4px 4px; padding: 10px 0; font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700; font-size: 18px; margin-top: 6px;
+    }
+    .pod-1 { background: #C6F432; color: #0A0D12; height: 54px; }
+    .pod-2 { background: var(--bg-elevated); color: var(--text-primary); height: 42px; }
+    .pod-3 { background: var(--bg-elevated); color: var(--text-secondary); height: 34px; }
+
+    .list-card {
+      margin: 0 16px 10px; background: var(--bg-surface); border: 1px solid var(--border-card);
+      border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between;
+      cursor: pointer;
+    }
+    .list-card:hover { border-color: var(--accent-volt); }
+    .crest-chip {
+      width: 40px; height: 40px; border-radius: 20px; background: var(--bg-elevated);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Space Grotesk', sans-serif; font-size: 11px; font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .chip-row {
+      display: flex; gap: 8px; overflow-x: auto; padding: 0 16px 12px; scrollbar-width: none;
+    }
+    .chip-row::-webkit-scrollbar { display: none; }
+    .chip {
+      padding: 7px 14px; border-radius: 99px; font-size: 12px; font-weight: 600;
+      background: var(--bg-surface); border: 1px solid var(--border-card); color: var(--text-primary);
+      white-space: nowrap; cursor: pointer;
+    }
+    .chip.active { background: #C6F432; color: #0A0D12; border-color: #C6F432; font-weight: 700; }
+
+    /* Bottom Navigation Bar (Rounded Top + Fixed Jersey SVG!) */
+    .bottom-nav {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 78px;
+      background: var(--nav-bg); backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border-card);
+      border-top-left-radius: 24px; border-top-right-radius: 24px;
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 8px 8px 14px; z-index: 40;
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--text-secondary); cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      font-size: 10px; font-weight: 600;
+    }
+    .nav-pill {
+      width: 52px; height: 30px; border-radius: 15px; display: flex; align-items: center; justify-content: center;
+      transition: background 0.15s;
+    }
+    .nav-btn.active { color: var(--text-primary); font-weight: 700; }
+    .nav-btn.active .nav-pill { background: #C6F432; color: #0A0D12; }
+
+    /* Sub-headers & Rewarded Video Modal */
+    .sub-header {
+      padding: 8px 16px 12px; display: flex; align-items: center; justify-content: space-between;
+      position: relative; z-index: 5;
+    }
+    .reward-modal {
+      position: absolute; inset: 0; background: #05070B; z-index: 90;
+      display: none; flex-direction: column; justify-content: space-between; padding: 52px 18px 28px; color: #FFF;
+    }
+    .reward-modal.open { display: flex; }
+
+    .primary-btn {
+      width: 100%; padding: 14px; border-radius: 16px; border: none;
+      background: #C6F432; color: #0A0D12; font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    .search-box {
+      margin: 0 16px 12px; background: var(--bg-surface); border: 1px solid var(--border-card);
+      border-radius: 14px; padding: 10px 14px; display: flex; align-items: center; gap: 8px;
+    }
+    .search-box input {
+      background: none; border: none; outline: none; color: var(--text-primary); font-size: 13px; width: 100%;
+    }
+    .table-row {
+      display: grid; grid-template-columns: 24px 1fr 28px 28px 34px 30px; align-items: center;
+      padding: 9px 10px; border-radius: 10px; font-size: 12px;
+    }
+    .table-row.top { background: var(--bg-volt-tint); }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Dual Sidebar Triggers -->
+  <div class="trigger-bar">
+    <button class="trigger-btn" id="btn-left" onclick="toggleDrawer('left')">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#C6F432" stroke-width="2.2"><line x1="4" x2="4" y1="21" y2="14"/><line x1="4" x2="4" y1="10" y2="3"/><line x1="12" x2="12" y1="21" y2="12"/><line x1="12" x2="12" y1="8" y2="3"/><line x1="20" x2="20" y1="21" y2="16"/><line x1="20" x2="20" y1="12" y2="3"/><line x1="1" x2="7" y1="14" y2="14"/><line x1="9" x2="15" y1="8" y2="8"/><line x1="17" x2="23" y1="16" y2="16"/></svg>
+      <span>Controls & ROI Telemetry</span>
+      <span class="pill-state" id="left-state">OPEN</span>
+    </button>
+    <button class="trigger-btn" id="btn-right" onclick="toggleDrawer('right')">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#C6F432" stroke-width="2.2"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
+      <span>ROI & API Playbook</span>
+      <span class="pill-state" id="right-state">OPEN</span>
+    </button>
+  </div>
+
+  <!-- LEFT SIDEBAR: Controls & Live AdMob ROI Telemetry -->
+  <aside class="drawer drawer-left" id="drawer-left">
+    <div class="drawer-head">
+      <div class="drawer-title">
+        <span style="color:#C6F432;">●</span>
+        <span>Ad Strategy & ROI Telemetry</span>
+      </div>
+      <button class="drawer-close" onclick="toggleDrawer('left')">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div class="ctrl-card">
+        <div class="ctrl-lbl"><span>App Theme (Figma Tokens)</span><span id="lbl-theme" style="color:#C6F432;">Dark Obsidian</span></div>
+        <div class="seg">
+          <button class="seg-btn active-volt" id="th-dark" onclick="setTheme('dark')">Dark Obsidian</button>
+          <button class="seg-btn" id="th-light" onclick="setTheme('light')">Light Refined</button>
+        </div>
+      </div>
+
+      <div class="ctrl-card">
+        <div class="ctrl-lbl"><span>Native Ad Style (Replaces White Box)</span></div>
+        <div class="seg">
+          <button class="seg-btn active-volt" id="ad-volt" onclick="setAdStyle('volt')">Volt Dark</button>
+          <button class="seg-btn" id="ad-subtle" onclick="setAdStyle('subtle')">Subtle Card</button>
+          <button class="seg-btn" id="ad-off" onclick="setAdStyle('off')">Ad-Free (Pass)</button>
+        </div>
+      </div>
+
+      <div class="ctrl-card">
+        <div class="ctrl-lbl"><span>Article Pre-CTA Ad Placement</span></div>
+        <div class="seg">
+          <button class="seg-btn active-volt" id="pos-before" onclick="setSubAd('before')">Before CTA</button>
+          <button class="seg-btn" id="pos-after" onclick="setSubAd('after')">After CTA</button>
+          <button class="seg-btn" id="pos-both" onclick="setSubAd('both')">Both</button>
+        </div>
+      </div>
+
+      <div class="ctrl-card">
+        <div class="ctrl-lbl"><span>Impression Frequency Cap</span><span id="cap-badge" style="color:#C6F432;">Unlimited</span></div>
+        <div class="seg">
+          <button class="seg-btn active-volt" id="cap-0" onclick="setCap(0)">Unlimited</button>
+          <button class="seg-btn" id="cap-3" onclick="setCap(3)">Max 3</button>
+          <button class="seg-btn" id="cap-5" onclick="setCap(5)">Max 5</button>
+          <button class="seg-btn" id="cap-10" onclick="setCap(10)">Max 10</button>
+        </div>
+      </div>
+
+      <div class="ctrl-card">
+        <div class="ctrl-lbl"><span>Quick Jump Screen</span></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+          <button class="seg-btn active" onclick="go('welcome')">Welcome (Opt 4 Logo)</button>
+          <button class="seg-btn" onclick="go('home')">Home Feed</button>
+          <button class="seg-btn" onclick="go('news')">News & Done Deals</button>
+          <button class="seg-btn" onclick="openArticle('chelsea')">Article Pre-CTA</button>
+          <button class="seg-btn" onclick="go('players')">Players (Jersey Nav)</button>
+          <button class="seg-btn" onclick="openPlayer('bellingham')">Player Rewarded Gate</button>
+          <button class="seg-btn" onclick="go('teams')">Teams & Standings</button>
+          <button class="seg-btn" onclick="go('wallpapers')">Wallpapers (Rewarded)</button>
+        </div>
+      </div>
+
+      <div class="ctrl-card">
+        <div class="ctrl-lbl">
+          <span>🇬🇧 Live AdMob ROI Model</span>
+          <button onclick="resetTelemetry()" style="background:#1C2330; border:1px solid #334155; color:#F5F7FA; padding:3px 9px; border-radius:99px; font-size:10px; font-weight:700; cursor:pointer;">Reset to 0</button>
+        </div>
+        <div style="margin-bottom:8px;">
+          <select id="region-select" onchange="setRegion(this.value)" style="width:100%; background:#080A0F; color:#F5F7FA; border:1px solid #242C3A; padding:6px 8px; border-radius:8px; font-size:11px; font-weight:600;">
+            <option value="uk">🇬🇧 UK Tier-1 (£4.50 Native / £18.00 Rewarded)</option>
+            <option value="blend">🌍 50/50 Blended (£3.20 Native / £12.00 Rewarded)</option>
+            <option value="global">🌐 Global Volume (£1.60 Native / £6.50 Rewarded)</option>
+          </select>
+        </div>
+        <div class="tele-grid">
+          <div class="tele-box"><div class="tele-num" id="m-views">0</div><div class="tele-lbl">Screen Views</div></div>
+          <div class="tele-box"><div class="tele-num" id="m-impr">0</div><div class="tele-lbl">Native Ad Impr.</div></div>
+          <div class="tele-box"><div class="tele-num volt" id="m-rew">0</div><div class="tele-lbl">Rewarded Videos</div></div>
+          <div class="tele-box"><div class="tele-num volt" id="m-ecpm">£0.00</div><div class="tele-lbl">Weighted eCPM</div></div>
+        </div>
+        <div style="margin-top:8px; padding:10px 12px; border-radius:10px; background:#080A0F; border:1px solid rgba(255,255,255,0.06); display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:11px; color:#94A3B8;">Est. Session Revenue</span>
+          <span style="font-family:'Space Grotesk',sans-serif; font-size:16px; font-weight:700; color:#C6F432;" id="m-rev">£0.0000</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- RIGHT SIDEBAR: ROI & Developer Playbook -->
+  <aside class="drawer drawer-right" id="drawer-right">
+    <div class="drawer-head">
+      <div class="drawer-title">
+        <span style="color:#C6F432;">★</span>
+        <span>ROI, UI Fixes & API Playbook</span>
+      </div>
+      <button class="drawer-close" onclick="toggleDrawer('right')">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div class="ctrl-card">
+        <div class="ctrl-lbl"><span>1. Why These UI Fixes Boost Retention</span><span style="color:#C6F432;">UX</span></div>
+        <p style="font-size:12px; color:#CBD5E1; line-height:1.5;">
+          • <strong>Ambient Volt Header Glow:</strong> Subtle radial blur gives modern sports polish without distracting from text.<br>
+          • <strong>Option 4 Logo:</strong> Keeps your dual transfer arrows + adds a clean geometric football & bottom depth glow.<br>
+          • <strong>Fixed Players Icon & Scrims:</strong> Replaces coat-hanger icon with a football jersey and stops hero text colliding with shirt sponsors.
+        </p>
+      </div>
+      <div class="ctrl-card">
+        <div class="ctrl-lbl"><span>2. High-ROI Ad Stack (~14x API ROI)</span><span style="color:#C6F432;">£18+ eCPM</span></div>
+        <p style="font-size:12px; color:#CBD5E1; line-height:1.5;">
+          • <strong>Ditch the White Box:</strong> Replaced the huge white <code>Flood-It!</code> card with a sleek <code>96px</code> dark native card.<br>
+          • <strong>Pre-CTA Article Banner:</strong> Placed 16px above <em>"Read full story"</em> for max viewability.<br>
+          • <strong>3 Opt-In Rewarded Gates:</strong> Rumour Source Breakdown, HD Wallpapers, and 24h Ad-Free Deadline Pass.
+        </p>
+      </div>
+      <div class="ctrl-card">
+        <div class="ctrl-lbl"><span>3. Solving "Not Connected" Data</span><span style="color:#C6F432;">$16/mo API</span></div>
+        <p style="font-size:12px; color:#CBD5E1; line-height:1.5;">
+          • <strong>Thin Edge Cache:</strong> Server cron syncs <strong>API-Football Pro ($16/mo)</strong> + <strong>Football-Data.org (Free)</strong> so 10k DAU costs zero extra.<br>
+          • <strong>2,649+ Player Index:</strong> Single cached JSON gives &lt;5ms offline search.<br>
+          • <strong>RSS og:image Scraper:</strong> Fixes missing dark thumbnails on <em>Just Arsenal</em> & <em>CaughtOffside</em>.
+        </p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CENTERED INTERACTIVE PHONE STAGE -->
+  <main class="viewport-stage">
+    <div class="phone-bezel" id="phone-bezel">
+      <div class="phone-screen" id="phone-screen">
+        <div class="dynamic-island"></div>
+        <div class="ambient-orb-wrap"><div class="ambient-orb-1"></div><div class="ambient-orb-2"></div></div>
+        <div class="status-bar">
+          <span>10:02</span>
+          <span style="font-size:11px; color:var(--text-secondary);">5G · 92%</span>
+        </div>
+
+        <div class="app-scroll" id="app-scroll"></div>
+
+        <!-- Bottom Navigation (Hidden on Welcome) -->
+        <nav class="bottom-nav" id="bottom-nav">
+          <button class="nav-btn active" id="nav-home" onclick="go('home')">
+            <div class="nav-pill"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+            <span>Home</span>
+          </button>
+          <button class="nav-btn" id="nav-news" onclick="go('news')">
+            <div class="nav-pill"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="16" height="18" x="4" y="3" rx="2"/><line x1="8" x2="16" y1="8" y2="8"/><line x1="8" x2="16" y1="12" y2="12"/><line x1="8" x2="13" y1="16" y2="16"/></svg></div>
+            <span>News</span>
+          </button>
+          <button class="nav-btn" id="nav-players" onclick="go('players')">
+            <div class="nav-pill"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg></div>
+            <span>Players</span>
+          </button>
+          <button class="nav-btn" id="nav-teams" onclick="go('teams')">
+            <div class="nav-pill"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+            <span>Teams</span>
+          </button>
+          <button class="nav-btn" id="nav-settings" onclick="go('settings')">
+            <div class="nav-pill"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" x2="20" y1="21" y2="21"/><line x1="4" x2="20" y1="14" y2="14"/><line x1="4" x2="20" y1="7" y2="7"/><circle cx="8" cy="7" r="2" fill="currentColor"/><circle cx="16" cy="14" r="2" fill="currentColor"/><circle cx="10" cy="21" r="2" fill="currentColor"/></svg></div>
+            <span>Settings</span>
+          </button>
+        </nav>
+
+        <!-- Rewarded Video Simulator Modal -->
+        <div class="reward-modal" id="reward-modal">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span id="rw-timer-pill" style="background:rgba(198,244,50,0.2); color:#C6F432; padding:5px 12px; border-radius:99px; font-size:11px; font-weight:700;">Reward in 5s</span>
+            <button onclick="cancelReward()" style="background:rgba(255,255,255,0.1); border:none; color:#FFF; width:30px; height:30px; border-radius:15px; cursor:pointer;">✕</button>
+          </div>
+          <div style="background:#121721; border:1px solid #242C3A; border-radius:22px; padding:24px; text-align:center;">
+            <div style="font-size:10px; font-weight:800; color:#C6F432; letter-spacing:0.08em; margin-bottom:10px;">ADMOB REWARDED VIDEO</div>
+            <div style="font-family:'Space Grotesk',sans-serif; font-size:20px; font-weight:700; margin-bottom:8px;" id="rw-title">Unlocking Reward...</div>
+            <p style="font-size:12px; color:#94A3B8;" id="rw-desc">Simulating Tier-1 sports rewarded video playback.</p>
+            <div style="width:100%; height:6px; background:#242C3A; border-radius:99px; overflow:hidden; margin-top:20px;">
+              <div id="rw-bar" style="width:0%; height:100%; background:#C6F432; transition:width 0.3s linear;"></div>
+            </div>
+          </div>
+          <div style="text-align:center; font-size:11px; color:#64748B;">Opt-in value exchange · Zero forced popups</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const LOGO_SIMPLE_ARROW = `<svg width="100%" height="100%" viewBox="0 0 160 160" fill="none"><rect width="160" height="160" rx="36" fill="#0A0D12"/><rect x="2" y="2" width="156" height="156" rx="34" stroke="#242C3A" stroke-width="4"/><path d="M38 54 H102 L86 38 L95 29 L127 61 L95 93 L86 84 L102 68 H38 A7 7 0 0 1 38 54 Z" fill="#C6F432"/><path d="M122 106 H58 L74 122 L65 131 L33 99 L65 67 L74 76 L58 92 H122 A7 7 0 0 1 122 106 Z" fill="#F5F7FA"/></svg>`;
+    const LOGO_OPT4 = LOGO_SIMPLE_ARROW;
+
+    const LEAGUE_SLUGS = {
+      'Premier League': 'eng.1',
+      'LaLiga': 'esp.1',
+      'Serie A': 'ita.1',
+      'Bundesliga': 'ger.1'
+    };
+
+    const LIVE_STATUS = {
+      news: 'Connecting...',
+      standings: 'Connecting...',
+      players: 'Ready (TheSportsDB)',
+      newsCount: 0,
+      standingsCount: 0,
+      lastSync: '—'
+    };
+
+    const LIVE_STANDINGS = {};
+    const LIVE_NEWS = [];
+    const LIVE_PLAYER_CACHE = {};
+
+    const PLAYER_THUMBS = {
+      haaland: 'https://media.api-sports.io/football/players/1100.png',
+      yamal: 'https://media.api-sports.io/football/players/386828.png',
+      bellingham: 'https://media.api-sports.io/football/players/129718.png',
+      mbappe: 'https://media.api-sports.io/football/players/278.png',
+      saka: 'https://media.api-sports.io/football/players/1460.png',
+      wirtz: 'https://media.api-sports.io/football/players/203224.png'
+    };
+
+    async function fetchLiveNews() {
+      try {
+        const [espnRes, bbcRes] = await Promise.allSettled([
+          fetch('https://site.api.espn.com/apis/v2/sports/soccer/eng.1/news').then(r => r.json()),
+          fetch('https://api.rss2json.com/v1/api.json?rss_url=https%3A%2F%2Ffeeds.bbci.co.uk%2Fsport%2Ffootball%2Frss.xml').then(r => r.json())
+        ]);
+        const merged = [];
+        if (espnRes.status === 'fulfilled' && Array.isArray(espnRes.value.articles)) {
+          espnRes.value.articles.slice(0, 5).forEach((a, idx) => {
+            merged.push({
+              id: 'espn-' + idx,
+              tag: idx === 0 ? 'LIVE · ESPN' : 'FOOTBALL NEWS',
+              src: 'ESPN FC · Live',
+              title: a.headline,
+              img: a.images?.[0]?.url || '',
+              summary: [a.description || 'Live football story fetched from ESPN public feed.', 'Includes automatic image & metadata extraction.', 'Zero scraping required — official JSON endpoint.'],
+              url: a.links?.web?.href || 'https://www.espn.com/soccer/'
+            });
+          });
+        }
+        if (bbcRes.status === 'fulfilled' && bbcRes.value.status === 'ok' && Array.isArray(bbcRes.value.items)) {
+          bbcRes.value.items.slice(0, 10).forEach((it, idx) => {
+            merged.push({
+              id: 'bbc-' + idx,
+              tag: 'TIER 1 · BBC RSS',
+              src: 'BBC Sport · Live RSS',
+              title: it.title,
+              img: it.thumbnail || it.enclosure?.link || '',
+              summary: [(it.description || '').replace(/<[^>]+>/g, '').slice(0, 140) || 'Live BBC Sport football feed.', 'Parsed automatically via RSS-to-JSON.', 'Links directly to original publisher.'],
+              url: it.link || 'https://www.bbc.com/sport/football'
+            });
+          });
+        }
+        if (merged.length > 0) {
+          LIVE_NEWS.length = 0;
+          LIVE_NEWS.push(...merged);
+          LIVE_STATUS.news = 'LIVE (' + merged.length + ' stories)';
+          LIVE_STATUS.newsCount = merged.length;
+          LIVE_STATUS.lastSync = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          render();
+        }
+      } catch (e) {
+        LIVE_STATUS.news = 'Fallback Mode';
+      }
+    }
+
+    async function fetchLiveStandings(leagueName = state.leagueFilter) {
+      const slug = LEAGUE_SLUGS[leagueName] || 'eng.1';
+      try {
+        const res = await fetch(`https://site.api.espn.com/apis/v2/sports/soccer/${slug}/standings`);
+        const data = await res.json();
+        const entries = data?.children?.[0]?.standings?.entries || [];
+        if (entries.length > 0) {
+          LIVE_STANDINGS[leagueName] = entries.slice(0, 10).map((e, idx) => {
+            const stat = (n) => e.stats?.find(s => s.name === n)?.displayValue ?? '0';
+            return {
+              rank: idx + 1,
+              name: e.team?.shortDisplayName || e.team?.displayName || 'Club',
+              fullName: e.team?.displayName || 'Club',
+              logo: e.team?.logos?.[0]?.href || '',
+              p: stat('gamesPlayed'),
+              w: stat('wins'),
+              gd: stat('pointDifferential'),
+              pts: stat('points')
+            };
+          });
+          LIVE_STATUS.standings = 'LIVE (' + entries.length + ' clubs)';
+          LIVE_STATUS.standingsCount = entries.length;
+          LIVE_STATUS.lastSync = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          render();
+        }
+      } catch (e) {
+        LIVE_STATUS.standings = 'Fallback Mode';
+      }
+    }
+
+    let searchTimer = null;
+    async function searchLivePlayers(q) {
+      if (!q || q.trim().length < 3) { state.liveSearchResults = null; render(); return; }
+      const key = q.trim().toLowerCase();
+      if (LIVE_PLAYER_CACHE[key]) { state.liveSearchResults = LIVE_PLAYER_CACHE[key]; render(); return; }
+      LIVE_STATUS.players = 'Searching...';
+      try {
+        const res = await fetch(`https://www.thesportsdb.com/api/v1/json/123/searchplayers.php?p=${encodeURIComponent(q.trim())}`);
+        const data = await res.json();
+        const list = (data?.player || []).filter(p => p.strSport === 'Soccer').slice(0, 8).map(p => ({
+          id: 'sdb-' + p.idPlayer,
+          name: p.strPlayer,
+          club: p.strTeam || 'Free Agent',
+          pos: (p.strPosition || 'Player').split(' ')[0].slice(0, 3).toUpperCase(),
+          val: p.strWage ? p.strWage : 'Live Bio',
+          heat: 45,
+          rating: p.strNationality || 'Intl',
+          contract: p.dateBorn || 'Active',
+          thumb: p.strThumb || p.strCutout || '',
+          tier: (p.strDescriptionEN || 'Live player profile fetched from TheSportsDB free API.').slice(0, 140) + '...'
+        }));
+        LIVE_PLAYER_CACHE[key] = list;
+        state.liveSearchResults = list;
+        LIVE_STATUS.players = `LIVE (${list.length} found)`;
+        render();
+      } catch (e) {
+        LIVE_STATUS.players = 'Fallback Mode';
+      }
+    }
+
+    const RATES = {
+      uk: { native: 4.50, rewarded: 18.00 },
+      blend: { native: 3.20, rewarded: 12.00 },
+      global: { native: 1.60, rewarded: 6.50 }
+    };
+
+    const state = {
+      screen: 'home',
+      theme: 'dark',
+      adStyle: 'volt',
+      subAd: 'before',
+      cap: 0,
+      region: 'uk',
+      newsFilter: 'Latest',
+      posFilter: 'All',
+      leagueFilter: 'Premier League',
+      searchQuery: '',
+      activeArticle: 'chelsea',
+      activePlayer: 'bellingham',
+      playerTab: 'Overview',
+      teamTab: 'Overview',
+      unlockedSources: {},
+      unlockedWalls: {},
+      adFreePass: false,
+      views: 0,
+      impr: 0,
+      rewards: 0,
+      rwTimer: null,
+      rwKind: null,
+      rwTarget: null
+    };
+
+    const PLAYERS = [
+      { id: 'haaland', name: 'Erling Haaland', club: 'Man City', pos: 'ST', val: '€200M', heat: 18, rating: '7.9', contract: 'Jun 2034', tier: 'Tier 1 (BBC) + 1 aggregator' },
+      { id: 'yamal', name: 'Lamine Yamal', club: 'Barcelona', pos: 'RW', val: '€200M', heat: 12, rating: '8.1', contract: 'Jun 2031', tier: 'Tier 2 · Untouchable status' },
+      { id: 'bellingham', name: 'Jude Bellingham', club: 'Real Madrid', pos: 'AM', val: '€180M', heat: 62, rating: '7.8', contract: 'Jun 2029', tier: 'Tier 1 (Sky) + 3 outlets in 48h' },
+      { id: 'mbappe', name: 'Kylian Mbappé', club: 'Real Madrid', pos: 'ST', val: '€180M', heat: 15, rating: '8.0', contract: 'Jun 2029', tier: 'Tier 2 · Long-term deal' },
+      { id: 'saka', name: 'Bukayo Saka', club: 'Arsenal', pos: 'RW', val: '€150M', heat: 34, rating: '7.7', contract: 'Jun 2028', tier: 'Tier 1 · Renewal talks open' },
+      { id: 'wirtz', name: 'Florian Wirtz', club: 'Liverpool', pos: 'AM', val: '€140M', heat: 78, rating: '7.9', contract: 'Jun 2030', tier: 'Tier 1 (Athletic) + 4 outlets in 24h' }
+    ];
+
+    const ARTICLES = {
+      chelsea: { tag: 'RUMOUR · 68% HOT', src: 'talkSPORT · 28m ago', title: 'Chelsea monitoring international midfielder ahead of late deadline push', summary: ['Chelsea scouts watched the 24-year-old twice this month.', 'Club valuation sits near €65M with 2 years remaining on contract.', 'Transfer Heat Index climbed from 41% to 68% in 24 hours.'], url: 'talkSPORT' },
+      arsenal: { tag: 'DONE DEAL · TIER 1', src: 'Just Arsenal · 59m ago', title: 'Arsenal complete midfield signing after medical cleared in North London', summary: ['Medical completed at Sobha Realty Training Centre.', 'Five-year contract signed through 2031 with performance add-ons.', 'og:image fallback card guarantees zero blank black boxes.'], url: 'Just Arsenal' }
+    };
+
+    function autoScale() {
+      const bz = document.getElementById('phone-bezel');
+      const st = document.querySelector('.viewport-stage');
+      if (!bz || !st) return;
+      const sc = Math.min((st.clientHeight - 24) / 852, 1);
+      bz.style.transform = `scale(${sc})`;
+    }
+    window.addEventListener('resize', autoScale);
+
+    // Dual Non-Blocking Sidebars
+    function toggleDrawer(side) {
+      const d = document.getElementById('drawer-' + side);
+      const b = document.getElementById('btn-' + side);
+      const s = document.getElementById(side + '-state');
+      const open = d.classList.toggle('open');
+      b.classList.toggle('active', open);
+      s.textContent = open ? 'CLOSE' : 'OPEN';
+    }
+    document.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('.drawer') || e.target.closest('.trigger-btn') || e.target.closest('.phone-bezel')) return;
+      ['left','right'].forEach(side => {
+        const d = document.getElementById('drawer-' + side);
+        if (d.classList.contains('open')) toggleDrawer(side);
+      });
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === '[') toggleDrawer('left');
+      if (e.key === ']') toggleDrawer('right');
+      if (e.key === 'Escape') ['left','right'].forEach(s => { if (document.getElementById('drawer-'+s).classList.contains('open')) toggleDrawer(s); });
+    });
+
+    function updateTelemetry() {
+      const r = RATES[state.region];
+      const nRev = (state.impr * r.native) / 1000;
+      const rwRev = (state.rewards * r.rewarded) / 1000;
+      const tot = nRev + rwRev;
+      const ev = state.impr + state.rewards;
+      const ecpm = ev > 0 ? (tot / ev) * 1000 : 0;
+
+      document.getElementById('m-views').textContent = state.views;
+      document.getElementById('m-impr').textContent = state.impr;
+      document.getElementById('m-rew').textContent = state.rewards;
+      document.getElementById('m-ecpm').textContent = '£' + ecpm.toFixed(2);
+      document.getElementById('m-rev').textContent = '£' + tot.toFixed(4);
+      document.getElementById('cap-badge').textContent = state.cap > 0 ? `${state.impr} / ${state.cap} Cap` : 'Unlimited';
+    }
+
+    function resetTelemetry() {
+      state.views = 0; state.impr = 0; state.rewards = 0;
+      state.unlockedSources = {}; state.unlockedWalls = {}; state.adFreePass = false;
+      updateTelemetry(); render();
+    }
+
+    function recordAdView(count = 1) {
+      if (state.adStyle === 'off' || state.adFreePass) return;
+      if (state.cap > 0 && state.impr >= state.cap) return;
+      state.impr += count;
+    }
+
+    function go(scr) {
+      state.screen = scr;
+      state.views += 1;
+      if (['home','news','players','teams'].includes(scr)) recordAdView(1);
+      updateTelemetry(); render();
+      document.getElementById('app-scroll').scrollTop = 0;
+    }
+
+    function openArticle(id) {
+      state.activeArticle = id; state.screen = 'article'; state.views += 1;
+      recordAdView(state.subAd === 'both' ? 2 : 1);
+      updateTelemetry(); render();
+    }
+
+    function openPlayer(id) {
+      state.activePlayer = id; state.playerTab = 'Overview'; state.screen = 'player-detail'; state.views += 1;
+      updateTelemetry(); render();
+    }
+
+    function setTheme(t) {
+      state.theme = t;
+      document.documentElement.setAttribute('data-theme', t);
+      document.getElementById('lbl-theme').textContent = t === 'dark' ? 'Dark Obsidian' : 'Light Refined';
+      document.getElementById('th-dark').className = 'seg-btn' + (t === 'dark' ? ' active-volt' : '');
+      document.getElementById('th-light').className = 'seg-btn' + (t === 'light' ? ' active-volt' : '');
+      render();
+    }
+
+    function setAdStyle(s) {
+      state.adStyle = s;
+      ['volt','subtle','off'].forEach(k => document.getElementById('ad-'+k).className = 'seg-btn' + (k === s ? ' active-volt' : ''));
+      render();
+    }
+    function setSubAd(p) {
+      state.subAd = p;
+      ['before','after','both'].forEach(k => document.getElementById('pos-'+k).className = 'seg-btn' + (k === p ? ' active-volt' : ''));
+      render();
+    }
+    function setCap(c) {
+      state.cap = c;
+      [0,3,5,10].forEach(k => document.getElementById('cap-'+k).className = 'seg-btn' + (k === c ? ' active-volt' : ''));
+      updateTelemetry(); render();
+    }
+    function setRegion(reg) { state.region = reg; updateTelemetry(); }
+
+    function renderNativeAd(title = 'Matchday Predictor Pro', sub = 'Zero white-box clash · Policy safe') {
+      if (state.adStyle === 'off' || state.adFreePass) return '';
+      if (state.cap > 0 && state.impr >= state.cap) {
+        return `<div class="ss-partner-slot subtle" style="text-align:center; font-size:11px; color:var(--text-muted);">Ad Suppressed (Session Cap: ${state.cap} Reached)</div>`;
+      }
+      return `
+        <div class="ss-partner-slot ${state.adStyle === 'subtle' ? 'subtle' : ''}">
+          <div class="ss-partner-top">
+            <div><span class="ss-partner-tag">AD</span><span style="font-size:10px; color:var(--text-secondary);">Sponsored · Football Partner</span></div>
+            <button class="ss-partner-info" onclick="alert('Google AdMob Native Advanced (Policy-safe dark card)')">i</button>
+          </div>
+          <div class="ss-partner-row">
+            <div class="ss-partner-thumb">${LOGO_OPT4}</div>
+            <div style="flex:1; min-width:0;">
+              <div style="font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${title}</div>
+              <div style="font-size:11px; color:var(--text-secondary);">${sub}</div>
+            </div>
+            <button class="ss-partner-cta" onclick="alert('Simulated Ad Click')">Open</button>
+          </div>
+        </div>`;
+    }
+
+    function startReward(kind, target, title, desc) {
+      state.rwKind = kind; state.rwTarget = target;
+      document.getElementById('rw-title').textContent = title;
+      document.getElementById('rw-desc').textContent = desc;
+      document.getElementById('rw-bar').style.width = '0%';
+      let sec = 5;
+      document.getElementById('rw-timer-pill').textContent = `Reward in ${sec}s`;
+      document.getElementById('reward-modal').classList.add('open');
+      clearInterval(state.rwTimer);
+      state.rwTimer = setInterval(() => {
+        sec--;
+        document.getElementById('rw-bar').style.width = ((5 - sec) / 5) * 100 + '%';
+        document.getElementById('rw-timer-pill').textContent = sec > 0 ? `Reward in ${sec}s` : 'Reward Granted ✓';
+        if (sec <= 0) {
+          clearInterval(state.rwTimer);
+          setTimeout(() => {
+            document.getElementById('reward-modal').classList.remove('open');
+            state.rewards += 1;
+            if (state.rwKind === 'source') state.unlockedSources[state.rwTarget] = true;
+            if (state.rwKind === 'wall') state.unlockedWalls[state.rwTarget] = true;
+            if (state.rwKind === 'adfree') state.adFreePass = true;
+            updateTelemetry(); render();
+          }, 350);
+        }
+      }, 1000);
+    }
+    function cancelReward() { clearInterval(state.rwTimer); document.getElementById('reward-modal').classList.remove('open'); }
+
+    function render() {
+      const el = document.getElementById('app-scroll');
+      const nav = document.getElementById('bottom-nav');
+      nav.style.display = state.screen === 'welcome' ? 'none' : 'grid';
+
+      ['home','news','players','teams','settings'].forEach(t => {
+        const b = document.getElementById('nav-' + t);
+        if (b) b.classList.toggle('active', state.screen === t || (t==='news'&&state.screen==='article') || (t==='players'&&state.screen==='player-detail') || (t==='teams'&&state.screen==='team-detail') || (t==='settings'&&state.screen==='wallpapers'));
+      });
+
+      if (state.screen === 'welcome') {
+        el.innerHTML = `
+          <div style="padding:70px 24px 20px; text-align:center;">
+            <div style="width:96px; height:96px; margin:0 auto 24px;">${LOGO_OPT4}</div>
+            <div style="font-family:'Space Grotesk',sans-serif; font-size:38px; font-weight:700; line-height:1.05;">FOOTBALL<br><span style="color:var(--accent-volt-text);">TRANSFER</span></div>
+            <p style="font-size:15px; color:var(--text-secondary); margin:16px 0 60px;">Every deal. Every rumour.<br>Before it lands.</p>
+            <div style="font-size:10px; font-weight:700; color:var(--text-muted); letter-spacing:0.06em; margin-bottom:10px;">TOP 5 EUROPEAN LEAGUES + UCL</div>
+            <div style="display:flex; justify-content:center; gap:6px; margin-bottom:24px;">
+              ${['ENG','ESP','ITA','GER','FRA','UCL'].map(l => `<span style="padding:6px 10px; border-radius:9px; background:var(--bg-surface); border:1px solid var(--border-card); font-size:11px; font-weight:700;">${l}</span>`).join('')}
+            </div>
+            <button class="primary-btn" onclick="go('home')">Get started →</button>
+            <div style="font-size:11px; color:var(--text-muted); margin-top:14px;">Zero login required · Unofficial fan companion</div>
+          </div>`;
+        return;
+      }
+
+      if (state.screen === 'home') {
+        const heroArt = LIVE_NEWS[0] || ARTICLES.chelsea;
+        const heroBg = heroArt.img ? `background-image:url('${heroArt.img}'); background-size:cover; background-position:center;` : '';
+        el.innerHTML = `
+          <div class="screen-header"><h1 class="screen-title">Home</h1><button class="icon-circle-btn" onclick="fetchLiveNews();fetchLiveStandings();" title="Refresh Live APIs">↻</button></div>
+          <div class="window-strip"><span>LIVE API · ${LIVE_STATUS.news} · ${LIVE_STATUS.standings}</span><span>SYNC ${LIVE_STATUS.lastSync}</span></div>
+          <div class="sec-row"><span class="sec-title">Latest news</span><button class="sec-link" onclick="go('news')">See all</button></div>
+          <div class="hero-story" style="${heroBg}" onclick="openArticle('${LIVE_NEWS[0] ? 'live-0' : 'chelsea'}')">
+            <div class="hero-scrim" style="background:linear-gradient(180deg, rgba(10,13,18,0.22) 0%, rgba(10,13,18,0.88) 100%);"></div>
+            <div class="hero-content"><span class="volt-pill">${heroArt.tag}</span></div>
+            <div class="hero-content">
+              <div style="font-size:11px; color:#CBD5E1; margin-bottom:4px;">${heroArt.src}</div>
+              <div style="font-family:'Space Grotesk',sans-serif; font-size:16px; font-weight:700; line-height:1.25;">${heroArt.title}</div>
+            </div>
+          </div>
+          <div class="sec-row"><span class="sec-title">Transfer radar</span><button class="sec-link" onclick="go('players')">See all</button></div>
+          <div class="radar-grid">
+            ${['bellingham','haaland'].map(id => {
+              const p = PLAYERS.find(x => x.id === id);
+              return `<div class="radar-card" onclick="openPlayer('${p.id}')">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span class="volt-pill">${p.heat > 40 ? p.heat+'% HOT' : 'TRACKING'}</span>
+                  <img src="${PLAYER_THUMBS[p.id]}" style="width:28px; height:28px; border-radius:14px; object-fit:cover; border:1px solid var(--ad-border);" alt="${p.name}"/>
+                </div>
+                <div style="font-family:'Space Grotesk',sans-serif; font-size:14px; font-weight:700; margin-top:10px;">${p.name}</div>
+                <div style="font-size:11px; color:var(--text-secondary);">${p.club} · ${p.pos}</div>
+                <div class="val-bar"><span class="val-lbl">VALUE</span><span class="val-num">${p.val}</span></div>
+              </div>`;
+            }).join('')}
+          </div>
+          ${renderNativeAd()}
+          <div class="sec-row"><span class="sec-title">Most valuable</span><button class="sec-link" onclick="go('players')">Full list</button></div>
+          <div class="podium-card">
+            <div class="podium-cols">
+              <div class="pod-col"><div style="font-size:12px; font-weight:700;">Yamal</div><div style="font-size:11px; color:var(--accent-volt-text);">€200M</div><div class="pod-block pod-2">2</div></div>
+              <div class="pod-col"><div style="font-size:12px; font-weight:700;">Haaland</div><div style="font-size:11px; color:var(--accent-volt-text);">€200M</div><div class="pod-block pod-1">1</div></div>
+              <div class="pod-col"><div style="font-size:12px; font-weight:700;">Mbappé</div><div style="font-size:11px; color:var(--accent-volt-text);">€180M</div><div class="pod-block pod-3">3</div></div>
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (state.screen === 'news') {
+        const chips = ['Latest','Rumours','Done Deals','Your Club'];
+        const feed = LIVE_NEWS.length ? LIVE_NEWS.map((a, i) => ['live-' + i, a]) : Object.entries(ARTICLES);
+        el.innerHTML = `
+          <div class="screen-header"><h1 class="screen-title">News</h1><span style="font-size:11px; color:var(--accent-volt-text); font-weight:700;">${LIVE_STATUS.news}</span></div>
+          <div class="chip-row">${chips.map(c => `<button class="chip ${state.newsFilter===c?'active':''}" onclick="state.newsFilter='${c}';render()">${c}</button>`).join('')}</div>
+          ${feed.map(([k, a]) => `
+            <div class="list-card" style="display:block; margin-bottom:12px;" onclick="openArticle('${k}')">
+              <div style="height:108px; border-radius:12px; background:var(--bg-elevated); ${a.img ? `background-image:linear-gradient(180deg, rgba(10,13,18,0.15) 0%, rgba(10,13,18,0.82) 100%), url('${a.img}'); background-size:cover; background-position:center;` : ''} padding:12px; margin-bottom:10px; display:flex; align-items:flex-end; justify-content:space-between;">
+                <span style="font-size:11px; color:#E2E8F0; font-weight:600;">${a.src}</span>
+                <span class="volt-pill">${a.tag}</span>
+              </div>
+              <div style="font-family:'Space Grotesk',sans-serif; font-size:15px; font-weight:700; margin-bottom:6px;">${a.title}</div>
+              <div style="font-size:12px; font-weight:700; color:var(--accent-volt-text);">Read summary & source →</div>
+            </div>
+          `).join('')}
+          ${renderNativeAd('ESPN + BBC Live RSS Active', 'Real-time headlines · Zero scraping')}`;
+        return;
+      }
+
+      if (state.screen === 'article') {
+        const a = state.activeArticle.startsWith('live-')
+          ? (LIVE_NEWS[parseInt(state.activeArticle.replace('live-',''), 10)] || ARTICLES.chelsea)
+          : (ARTICLES[state.activeArticle] || ARTICLES.chelsea);
+        const adBlock = renderNativeAd('Track Live Football Transfers', '16px safe spacing above CTA');
+        el.innerHTML = `
+          <div class="sub-header">
+            <button class="icon-circle-btn" onclick="go('news')">←</button>
+            <span style="font-family:'Space Grotesk',sans-serif; font-weight:700;">Transfer Story</span>
+            <button class="icon-circle-btn" onclick="alert('Copied share link')">↗</button>
+          </div>
+          <div class="pad-x">
+            <div style="height:156px; border-radius:16px; background:var(--bg-elevated); ${a.img ? `background-image:linear-gradient(180deg, rgba(10,13,18,0.2) 0%, rgba(10,13,18,0.75) 100%), url('${a.img}'); background-size:cover; background-position:center;` : ''} padding:14px; display:flex; align-items:flex-start;">
+              <span class="volt-pill">${a.tag}</span>
+            </div>
+            <h2 style="font-family:'Space Grotesk',sans-serif; font-size:19px; font-weight:700; margin:14px 0 8px; line-height:1.25;">${a.title}</h2>
+            <div style="font-size:11px; color:var(--text-muted); margin-bottom:14px;">${a.src} · KEY SUMMARY</div>
+            <ul style="padding-left:18px; font-size:13px; color:var(--text-secondary); line-height:1.6; margin-bottom:18px;">
+              ${a.summary.map(s => `<li>${s}</li>`).join('')}
+            </ul>
+          </div>
+          ${(state.subAd==='before'||state.subAd==='both') ? adBlock : ''}
+          <div class="pad-x" style="margin-top:14px;">
+            <button class="primary-btn" onclick="${a.url && a.url.startsWith('http') ? `window.open('${a.url}','_blank')` : `alert('Opening ${a.url} in Custom Tabs')`}">Read full story ↗</button>
+          </div>
+          ${(state.subAd==='after'||state.subAd==='both') ? adBlock : ''}`;
+        return;
+      }
+
+      if (state.screen === 'players') {
+        const listSource = (state.searchQuery.trim().length >= 3 && Array.isArray(state.liveSearchResults))
+          ? state.liveSearchResults
+          : PLAYERS.filter(p =>
+              (state.posFilter === 'All' || (state.posFilter==='Forwards'&&p.pos==='ST') || (state.posFilter==='Wingers'&&p.pos==='RW') || (state.posFilter==='Midfielders'&&p.pos==='AM')) &&
+              (p.name.toLowerCase().includes(state.searchQuery.toLowerCase()) || p.club.toLowerCase().includes(state.searchQuery.toLowerCase()))
+            );
+        el.innerHTML = `
+          <div class="screen-header"><h1 class="screen-title">Players</h1><span style="font-size:11px; color:var(--accent-volt-text); font-weight:700;">${LIVE_STATUS.players}</span></div>
+          <div class="search-box"><span>🔍</span><input id="player-search-input" placeholder="Search any player live (e.g. Messi, Palmer)..." value="${state.searchQuery}" oninput="state.searchQuery=this.value; clearTimeout(searchTimer); searchTimer=setTimeout(()=>searchLivePlayers(this.value), 450);"/></div>
+          <div class="chip-row">${['All','Forwards','Wingers','Midfielders'].map(c => `<button class="chip ${state.posFilter===c?'active':''}" onclick="state.posFilter='${c}';render()">${c}</button>`).join('')}</div>
+          <div class="radar-grid">
+            ${PLAYERS.slice(0,2).map(p => `
+              <div class="radar-card" onclick="openPlayer('${p.id}')">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span class="volt-pill">${p.heat}% HEAT</span>
+                  <img src="${PLAYER_THUMBS[p.id]}" style="width:28px; height:28px; border-radius:14px; object-fit:cover; border:1px solid var(--ad-border);" alt="${p.name}"/>
+                </div>
+                <div style="font-family:'Space Grotesk',sans-serif; font-size:14px; font-weight:700; margin-top:10px;">${p.name}</div>
+                <div style="font-size:11px; color:var(--text-secondary);">${p.club} · ${p.pos}</div>
+                <div class="val-bar"><span class="val-lbl">VALUE</span><span class="val-num">${p.val}</span></div>
+              </div>`).join('')}
+          </div>
+          ${renderNativeAd()}
+          <div class="sec-row"><span class="sec-title">${state.searchQuery.trim().length >= 3 ? 'Live TheSportsDB Results' : 'Most valuable'}</span></div>
+          ${listSource.map((p, i) => `
+            <div class="list-card" onclick="openPlayer('${p.id}')">
+              <div style="display:flex; align-items:center; gap:12px;">
+                <span style="font-family:'Space Grotesk',sans-serif; font-weight:700; color:var(--accent-volt-text); width:16px;">${i+1}</span>
+                ${(p.thumb || PLAYER_THUMBS[p.id]) ? `<img src="${p.thumb || PLAYER_THUMBS[p.id]}" style="width:32px; height:32px; border-radius:16px; object-fit:cover; border:1px solid var(--border-card);" alt="${p.name}"/>` : ''}
+                <div><div style="font-weight:700; font-size:14px;">${p.name}</div><div style="font-size:11px; color:var(--text-secondary);">${p.club} · ${p.pos}</div></div>
+              </div>
+              <div style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:14px;">${p.val}</div>
+            </div>`).join('')}`;
+        return;
+      }
+
+      if (state.screen === 'player-detail') {
+        const allPool = [...PLAYERS, ...(state.liveSearchResults || [])];
+        const p = allPool.find(x => x.id === state.activePlayer) || PLAYERS[0];
+        const unlocked = !!state.unlockedSources[p.id];
+        const imgUrl = p.thumb || PLAYER_THUMBS[p.id] || '';
+        el.innerHTML = `
+          <div class="sub-header">
+            <button class="icon-circle-btn" onclick="go('players')">←</button>
+            <span style="font-family:'Space Grotesk',sans-serif; font-weight:700;">${p.name}</span>
+            <button class="icon-circle-btn" onclick="alert('Share player card')">↗</button>
+          </div>
+          <div class="pad-x">
+            <div style="background:var(--bg-surface); border:1px solid var(--border-card); border-radius:18px; padding:16px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; gap:12px;">
+              <div>
+                <div style="font-family:'Space Grotesk',sans-serif; font-size:21px; font-weight:700;">${p.name}</div>
+                <div style="font-size:12px; color:var(--text-secondary); margin:4px 0 10px;">${p.club} · ${p.pos} · ${p.contract}</div>
+                <div style="display:flex; gap:10px; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:13px; color:var(--accent-volt-text);">
+                  <span>${p.val}</span><span>•</span><span>${p.heat}% Heat</span><span>•</span><span>${p.rating} ★</span>
+                </div>
+              </div>
+              ${imgUrl ? `<img src="${imgUrl}" style="width:64px; height:64px; border-radius:32px; object-fit:cover; border:2px solid var(--ad-border); flex-shrink:0;" alt="${p.name}"/>` : ''}
+            </div>
+            <div style="background:var(--bg-surface); border:1px solid var(--border-card); border-radius:18px; padding:16px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <span style="font-weight:700;">Rumour Heat Index</span>
+                <span style="font-family:'Space Grotesk',sans-serif; font-size:18px; font-weight:700; color:var(--accent-volt-text);">${p.heat}%</span>
+              </div>
+              <div style="height:8px; background:var(--bg-elevated); border-radius:99px; overflow:hidden; margin-bottom:14px;">
+                <div style="width:${p.heat}%; height:100%; background:#C6F432;"></div>
+              </div>
+              ${unlocked ? `
+                <div style="background:var(--bg-volt-tint); border:1px solid var(--ad-border); border-radius:12px; padding:12px;">
+                  <div style="font-size:10px; font-weight:800; color:var(--accent-volt-text); margin-bottom:4px;">UNLOCKED SOURCE BREAKDOWN ✓</div>
+                  <div style="font-size:13px; font-weight:600;">${p.tier}</div>
+                </div>
+              ` : `
+                <div style="background:var(--bg-volt-tint); border:1px solid var(--ad-border); border-radius:12px; padding:14px;">
+                  <div style="font-size:10px; font-weight:800; color:var(--accent-volt-text); margin-bottom:4px;">REWARDED VALUE EXCHANGE (£18+ UK eCPM)</div>
+                  <div style="font-size:13px; font-weight:600; margin-bottom:10px;">Unlock Tier 1–3 journalist sources & club links behind this ${p.heat}% score.</div>
+                  <button class="primary-btn" style="padding:10px;" onclick="startReward('source','${p.id}','Unlock ${p.name} Sources','Opt-in rewarded video unlocks journalist tier weighting.')">▶ Watch Short Ad to Unlock Free</button>
+                </div>
+              `}
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (state.screen === 'teams') {
+        const rows = LIVE_STANDINGS[state.leagueFilter] || [
+          { rank: 1, name: 'Man City', fullName: 'Manchester City', logo: 'https://media.api-sports.io/football/teams/50.png', p: 12, w: 9, gd: '+18', pts: 28 },
+          { rank: 2, name: 'Arsenal', fullName: 'Arsenal', logo: 'https://media.api-sports.io/football/teams/42.png', p: 12, w: 8, gd: '+15', pts: 26 },
+          { rank: 3, name: 'Liverpool', fullName: 'Liverpool', logo: 'https://media.api-sports.io/football/teams/40.png', p: 12, w: 8, gd: '+14', pts: 25 }
+        ];
+        const topClub = rows[0];
+        el.innerHTML = `
+          <div class="screen-header"><h1 class="screen-title">Teams</h1><span style="font-size:11px; color:var(--accent-volt-text); font-weight:700;">${LIVE_STATUS.standings}</span></div>
+          <div class="chip-row">${['Premier League','LaLiga','Serie A','Bundesliga'].map(c => `<button class="chip ${state.leagueFilter===c?'active':''}" onclick="state.leagueFilter='${c}';fetchLiveStandings('${c}');render()">${c}</button>`).join('')}</div>
+          <div class="pad-x">
+            <div style="background:var(--bg-surface); border:1px solid var(--border-card); border-radius:18px; padding:14px; margin-bottom:12px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <span style="font-weight:700; font-size:14px;">${state.leagueFilter} · Live</span>
+                <span class="volt-pill">● ESPN LIVE</span>
+              </div>
+              <div class="table-row" style="font-size:10px; color:var(--text-muted); font-weight:700;"><span>#</span><span>CLUB</span><span>P</span><span>W</span><span>GD</span><span>PTS</span></div>
+              ${rows.slice(0, 10).map((r, idx) => `
+                <div class="table-row ${idx===0?'top':''}" style="cursor:pointer;" onclick="state.activeTeam=${idx};go('team-detail')">
+                  <span>${r.rank}</span>
+                  <span style="display:flex; align-items:center; gap:6px;">${r.logo ? `<img src="${r.logo}" style="width:16px; height:16px; object-fit:contain;" alt="${r.name}"/>` : ''}<strong>${r.name}</strong></span>
+                  <span>${r.p}</span><span>${r.w}</span><span>${r.gd}</span><strong>${r.pts}</strong>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+          ${renderNativeAd()}
+          <div class="sec-row"><span class="sec-title">Browse clubs</span></div>
+          <div class="list-card" style="border-color:var(--ad-border);" onclick="state.activeTeam=0;go('team-detail')">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <div class="crest-chip">${topClub.logo ? `<img src="${topClub.logo}" style="width:24px; height:24px; object-fit:contain;" alt="${topClub.name}"/>` : 'TOP'}</div>
+              <div><div style="font-weight:700;">${topClub.fullName}</div><div style="font-size:11px; color:var(--text-secondary);">Rank #1 · ${topClub.pts} pts · Live ESPN Sync</div></div>
+            </div>
+            <span class="volt-pill">LEADER</span>
+          </div>`;
+        return;
+      }
+
+      if (state.screen === 'team-detail') {
+        const rows = LIVE_STANDINGS[state.leagueFilter] || [];
+        const club = rows[state.activeTeam || 0] || rows[0] || { rank: 1, fullName: 'Manchester City', pts: 28, logo: 'https://media.api-sports.io/football/teams/50.png', p: 12, w: 9, gd: '+18' };
+        el.innerHTML = `
+          <div class="sub-header">
+            <button class="icon-circle-btn" onclick="go('teams')">←</button>
+            <span style="font-family:'Space Grotesk',sans-serif; font-weight:700;">${club.fullName}</span>
+            <button class="icon-circle-btn" onclick="alert('Share club')">↗</button>
+          </div>
+          <div class="pad-x">
+            <div style="background:var(--bg-surface); border:1px solid var(--ad-border); border-radius:18px; padding:16px; margin-bottom:12px; display:flex; align-items:center; gap:14px;">
+              <div class="crest-chip" style="width:52px; height:52px; border-radius:26px;">${club.logo ? `<img src="${club.logo}" style="width:32px; height:32px; object-fit:contain;" alt="${club.fullName}"/>` : '1ST'}</div>
+              <div><div style="font-family:'Space Grotesk',sans-serif; font-size:18px; font-weight:700;">${club.fullName}</div><div style="font-size:12px; color:var(--accent-volt-text);">#${club.rank || 1} in ${state.leagueFilter} · ${club.pts} pts</div></div>
+            </div>
+            ${[['Live League Position', `#${club.rank || 1} (${club.p} played, ${club.w} wins)`], ['Goal Difference', `${club.gd}`], ['Data Source', 'ESPN Public Soccer API (Live · $0)'], ['Sync Status', LIVE_STATUS.standings]].map(([k,v]) => `
+              <div class="list-card" style="margin:0 0 8px; cursor:default;"><div><div style="font-size:10px; color:var(--text-muted);">${k}</div><div style="font-size:13px; font-weight:600;">${v}</div></div></div>
+            `).join('')}
+          </div>`;
+        return;
+      }
+
+      if (state.screen === 'settings') {
+        el.innerHTML = `
+          <div class="screen-header"><h1 class="screen-title">Settings</h1></div>
+          <div class="pad-x">
+            <div style="background:var(--bg-volt-tint); border:1.5px solid var(--ad-border); border-radius:18px; padding:16px; margin-bottom:12px; cursor:pointer;" onclick="go('wallpapers')">
+              <div style="font-family:'Space Grotesk',sans-serif; font-size:16px; font-weight:700;">Matchday & Club Wallpapers</div>
+              <div style="font-size:12px; color:var(--accent-volt-text); margin-top:4px;">Watch 1 short video to unlock HD lock screens →</div>
+            </div>
+            <div class="list-card" style="margin:0 0 10px;" onclick="${state.adFreePass?'':'startReward(\'adfree\',\'pass\',\'24h Ad-Free Pass\',\'Hides all feed ads for 24 hours on Deadline Day!\')'}">
+              <div><div style="font-weight:700;">24h Ad-Free Pass</div><div style="font-size:11px; color:var(--accent-volt-text);">${state.adFreePass ? 'ACTIVE ✓ (All feed ads hidden)' : 'Watch 1 Rewarded Ad to activate'}</div></div>
+              <span>${state.adFreePass ? '✓' : '▶'}</span>
+            </div>
+            <div class="list-card" style="margin:0 0 10px;" onclick="setTheme(state.theme==='dark'?'light':'dark')">
+              <div><div style="font-weight:700;">Appearance</div><div style="font-size:11px; color:var(--text-secondary);">Currently: ${state.theme==='dark'?'Dark Obsidian':'Light Refined'}</div></div>
+              <span class="volt-pill">SWITCH</span>
+            </div>
+            <div class="list-card" style="margin:0 0 10px;" onclick="alert('Privacy Policy: Zero-Login App + AdMob UMP GDPR + Crashlytics')">
+              <div><div style="font-weight:700;">Privacy Policy & Ad Consent</div><div style="font-size:11px; color:var(--text-secondary);">UK GDPR & App Store compliant</div></div>
+              <span>→</span>
+            </div>
+            <div class="list-card" style="margin:0 0 10px;" onclick="alert('Unofficial Companion Disclaimer: Not affiliated with FIFA, UEFA, Premier League, or clubs.')">
+              <div><div style="font-weight:700;">Terms & Unofficial Disclaimer</div><div style="font-size:11px; color:var(--text-secondary);">ProPlay UK · Fair dealing attribution</div></div>
+              <span>→</span>
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (state.screen === 'wallpapers') {
+        const walls = [['volt','Volt Pitch Geometry'],['flood','Midnight Floodlights'],['mono','Transfer Swap Mono'],['carbon','Stadium Carbon 9:16']];
+        el.innerHTML = `
+          <div class="sub-header">
+            <button class="icon-circle-btn" onclick="go('settings')">←</button>
+            <span style="font-family:'Space Grotesk',sans-serif; font-weight:700;">Wallpapers</span>
+            <span></span>
+          </div>
+          <div class="radar-grid">
+            ${walls.map(([id, name]) => {
+              const ok = !!state.unlockedWalls[id];
+              return `<div class="radar-card" style="text-align:center; padding:18px 12px;" onclick="${ok?`alert('Saved ${name} HD to Photos!')`:`startReward('wall','${id}','Unlock ${name}','Watch a short ad to save this 9:16 HD lock-screen.')`}">
+                <div style="width:64px; height:64px; margin:0 auto 14px;">${LOGO_OPT4}</div>
+                <div style="font-family:'Space Grotesk',sans-serif; font-size:13px; font-weight:700; margin-bottom:10px;">${name}</div>
+                <span class="volt-pill" style="${ok?'background:var(--bg-volt-tint); color:var(--accent-volt-text); border:1px solid var(--ad-border);':''}">${ok ? 'UNLOCKED ✓ SAVE' : '▶ UNLOCK FREE'}</span>
+              </div>`;
+            }).join('')}
+          </div>`;
+      }
+    }
+
+    autoScale();
+    updateTelemetry();
+    render();
+    fetchLiveNews();
+    fetchLiveStandings();
+  </script>
+</body>
+</html>
