@@ -619,10 +619,9 @@
 
     async function fetchLiveNews() {
       try {
-        const [espnRes, bbcRes, skyRes, tsRes] = await Promise.allSettled([
-          fetch('https://site.api.espn.com/apis/v2/sports/soccer/eng.1/news').then(r => r.json()),
+        const [bbcRes, skyRes, tsRes] = await Promise.allSettled([
           fetch('https://api.rss2json.com/v1/api.json?rss_url=https%3A%2F%2Ffeeds.bbci.co.uk%2Fsport%2Ffootball%2Frss.xml').then(r => r.json()),
-          fetch('https://api.rss2json.com/v1/api.json?rss_url=https%3A%2F%2Fwww.skysports.com%2Frss%2F12040').then(r => r.json()),
+          fetch('https://api.rss2json.com/v1/api.json?rss_url=https%3A%2F%2Fwww.skysports.com%2Frss%2F11095').then(r => r.json()),
           fetch('https://api.rss2json.com/v1/api.json?rss_url=https%3A%2F%2Ftalksport.com%2Ffootball%2Ffeed%2F').then(r => r.json())
         ]);
         const merged = [];
@@ -648,28 +647,9 @@
           });
         };
 
-        pushRss(bbcRes, 'BBC Sport', 'TIER 1', 35, 8);
-        pushRss(skyRes, 'Sky Sports', 'TIER 1', 35, 8);
-        pushRss(tsRes, 'talkSPORT', 'TIER 2', 22, 6);
-
-        if (espnRes.status === 'fulfilled' && Array.isArray(espnRes.value.articles)) {
-          espnRes.value.articles.slice(0, 6).forEach((a, idx) => {
-            const sig = computeRumourScore(a.headline || '', a.description || '', 22, a.published);
-            merged.push({
-              id: 'espn-' + idx,
-              tag: sig.isDone ? 'DONE DEAL · TIER 2' : (sig.isTransfer ? `RUMOUR · ${sig.heat}% HOT` : 'ESPN · LIVE'),
-              src: 'ESPN FC · Live',
-              title: a.headline,
-              img: a.images?.[0]?.url || '',
-              isTransfer: sig.isTransfer,
-              isDone: sig.isDone,
-              heat: sig.heat,
-              tierLabel: 'TIER 2',
-              summary: [a.description || 'Live football story fetched from ESPN public feed.', `Automated Heat Score: ${sig.heat}% (ESPN Tier 2 + keyword signal).`, 'Zero scraping required — official JSON endpoint.'],
-              url: a.links?.web?.href || 'https://www.espn.com/soccer/'
-            });
-          });
-        }
+        pushRss(bbcRes, 'BBC Sport', 'TIER 1', 35, 10);
+        pushRss(skyRes, 'Sky Sports Football', 'TIER 1', 35, 10);
+        pushRss(tsRes, 'talkSPORT', 'TIER 2', 22, 8);
 
         // Sort transfer rumours first by heat, then general news
         merged.sort((a, b) => (b.isTransfer - a.isTransfer) || (b.heat - a.heat));
