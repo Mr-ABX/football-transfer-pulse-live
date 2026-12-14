@@ -361,9 +361,10 @@
     });
   });
 
-  // Smooth Entrance Animations
+  // Smooth Zero-Flicker Entrance Animations
   const animEls = document.querySelectorAll('[data-anim]');
-  if ('IntersectionObserver' in window && animEls.length) {
+  if ('IntersectionObserver' in window && animEls.length && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('anim-ready');
     const obs = new IntersectionObserver(entries => {
       entries.forEach(e => {
         if (e.isIntersecting) {
@@ -371,14 +372,14 @@
           obs.unobserve(e.target);
         }
       });
-    }, { threshold: 0.05, rootMargin: '0px 0px -30px 0px' });
-    animEls.forEach(el => obs.observe(el));
-    // Safety fallback so hero/above-fold always shows immediately
-    setTimeout(() => animEls.forEach(el => {
-      if (el.getBoundingClientRect().top < window.innerHeight * 1.1) el.classList.add('in-view');
-    }), 120);
-  } else {
-    animEls.forEach(el => el.classList.add('in-view'));
+    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+    animEls.forEach(el => {
+      if (el.getBoundingClientRect().top < window.innerHeight * 0.92) {
+        el.classList.add('in-view');
+      } else {
+        obs.observe(el);
+      }
+    });
   }
 
   // Download Confirmation Modal

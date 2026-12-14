@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body>
 
@@ -54,7 +54,7 @@
     <div class="hero-vignette" aria-hidden="true"></div>
 
     <div class="hero-grid">
-      <div class="hero-copy" data-anim>
+      <div class="hero-copy hero-enter">
         <div class="pill-live">
           <span class="pulse-dot"></span>
           VERIFIED FOOTBALL TRANSFERS · NO LOGIN
@@ -390,43 +390,34 @@
 
     <div class="reels-grid">
       <a class="reel-card" href="https://www.instagram.com/_transferpulse/" target="_blank" rel="noopener">
-        <img src="assets/img/news_striker_action.jpg" alt="How the Transfer Market Works Reel" />
+        <video class="reel-video" src="assets/reels/reel-1.mp4" poster="assets/img/news_striker_action.jpg" autoplay muted loop playsinline preload="metadata"></video>
         <div class="reel-scrim">
-          <span class="reel-tag">REEL · 15S</span>
-          <div class="reel-play" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-          </div>
-          <div>
-            <strong>How the Transfer Market Works</strong>
-            <span>@_transferpulse</span>
-          </div>
-        </div>
-      </a>
-
-      <a class="reel-card" href="https://www.instagram.com/_transferpulse/" target="_blank" rel="noopener">
-        <img src="assets/img/wall_floodlights.jpg" alt="Top 5 Market Values Reel" />
-        <div class="reel-scrim">
-          <span class="reel-tag">LEADERBOARD</span>
-          <div class="reel-play" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-          </div>
+          <span class="reel-tag">LIVE REEL · 15S</span>
           <div>
             <strong>Top 5 Most Valuable Players</strong>
-            <span>@_transferpulse</span>
+            <span>Watch on @_transferpulse →</span>
           </div>
         </div>
       </a>
 
       <a class="reel-card" href="https://www.instagram.com/_transferpulse/" target="_blank" rel="noopener">
-        <img src="assets/img/article_corner_pitch.jpg" alt="How Hidden Rumours Leak Reel" />
+        <video class="reel-video" src="assets/reels/reel-2.mp4" poster="assets/img/wall_floodlights.jpg" autoplay muted loop playsinline preload="metadata"></video>
         <div class="reel-scrim">
-          <span class="reel-tag">RUMOUR HEAT %</span>
-          <div class="reel-play" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-          </div>
+          <span class="reel-tag">MARKET VALUES</span>
           <div>
-            <strong>How "Hidden" Rumours Leak</strong>
-            <span>@_transferpulse</span>
+            <strong>World Football Value Countdown</strong>
+            <span>Watch on @_transferpulse →</span>
+          </div>
+        </div>
+      </a>
+
+      <a class="reel-card" href="https://www.instagram.com/_transferpulse/" target="_blank" rel="noopener">
+        <video class="reel-video" src="assets/reels/reel-3.mp4" poster="assets/img/article_corner_pitch.jpg" autoplay muted loop playsinline preload="metadata"></video>
+        <div class="reel-scrim">
+          <span class="reel-tag">TRANSFER RADAR</span>
+          <div>
+            <strong>Live Transfer Pulse Drops</strong>
+            <span>Watch on @_transferpulse →</span>
           </div>
         </div>
       </a>
@@ -505,6 +496,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>
