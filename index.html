@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
 
@@ -21,6 +21,12 @@
       <img src="assets/logo.svg" alt="Transfer Pulse logo" />
       <span class="brand-name">TRANSFER PULSE</span>
     </a>
+    <div class="nav-links">
+      <a href="/transfers/">Live Updates</a>
+      <a href="#features">Features</a>
+      <a href="#heat-lab">Heat Lab</a>
+      <a href="#reels">Reels</a>
+    </div>
     <div class="nav-actions">
       <a class="icon-btn" href="https://www.instagram.com/_transferpulse/" target="_blank" rel="noopener" aria-label="Follow @_transferpulse on Instagram" title="Follow @_transferpulse on Instagram">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -29,14 +35,14 @@
           <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
         </svg>
       </a>
-      <a class="btn-volt" href="https://www.instagram.com/_transferpulse/" target="_blank" rel="noopener">
+      <button class="btn-volt" data-open-download type="button">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
           <polyline points="7 10 12 15 17 10"></polyline>
           <line x1="12" y1="15" x2="12" y2="3"></line>
         </svg>
         Download App
-      </a>
+      </button>
     </div>
   </nav>
 
@@ -48,35 +54,30 @@
     <div class="hero-vignette" aria-hidden="true"></div>
 
     <div class="hero-grid">
-      <div class="hero-copy">
+      <div class="hero-copy" data-anim>
         <div class="pill-live">
           <span class="pulse-dot"></span>
-          LIVE TRANSFER RADAR · ZERO LOGIN
+          VERIFIED FOOTBALL TRANSFERS · NO LOGIN
         </div>
         <h1 class="hero-title">
           SIGNAL<br />OVER <span class="volt-grad">NOISE.</span>
         </h1>
         <p class="hero-sub">
-          Track breaking football transfers, live <strong>Rumour Heat %</strong>, and Top 5 European league standings in one razor-fast dark-mode companion.
+          Original, verified transfer news, live <strong>Rumour Heat %</strong>, and Top 5 league tables—built for die-hard supporters and new fans alike. Zero bluffed rumours.
         </p>
 
         <div class="hero-ctas">
-          <a class="btn-volt btn-lg" href="https://www.instagram.com/_transferpulse/" target="_blank" rel="noopener">
+          <button class="btn-volt btn-lg" data-open-download type="button">
             <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
               <polyline points="7 10 12 15 17 10"></polyline>
               <line x1="12" y1="15" x2="12" y2="3"></line>
             </svg>
             Download App
-            <span class="cta-sub-pill">iOS &amp; Android</span>
-          </a>
-          <a class="btn-ghost btn-lg" href="https://www.instagram.com/_transferpulse/" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
-              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
-              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
-            </svg>
-            @_transferpulse
+            <span class="cta-sub-pill">100% Free</span>
+          </button>
+          <a class="btn-ghost btn-lg" href="/transfers/">
+            Explore Live Updates →
           </a>
         </div>
 
@@ -90,8 +91,8 @@
             <span>Live League Tables</span>
           </div>
           <div class="stat-item">
-            <strong>0 Login</strong>
-            <span>100% Free</span>
+            <strong>No Login</strong>
+            <span>100% Free · Instant Access</span>
           </div>
         </div>
       </div>
@@ -202,10 +203,10 @@
   </div>
 
   <!-- Visual-First Live Transfer Wire (Photo Cards, Zero Text Walls) -->
-  <section class="section" id="live-feed">
+  <section class="section" id="live-feed" data-anim>
     <div class="section-head">
       <div>
-        <span class="kicker">LIVE AUTO-UPDATING WIRE</span>
+        <span class="kicker">VERIFIED FOOTBALL UPDATES · AUTO-SYNCED</span>
         <h2 class="section-title">Today’s Transfer Pulse.</h2>
       </div>
       <div class="feed-controls" role="tablist" aria-label="Filter live transfer feed">
@@ -215,15 +216,20 @@
       </div>
     </div>
 
-    <div class="visual-feed-grid" id="live-feed-grid">
+    <div class="visual-feed-grid" id="live-feed-grid" data-limit="6" data-base="">
       <div class="feed-skeleton">Loading live football transfer wire...</div>
       <div class="feed-skeleton">Scoring Rumour Heat %...</div>
       <div class="feed-skeleton">Connecting to sports sources...</div>
     </div>
+
+    <div class="section-cta-bar">
+      <a class="btn-ghost btn-lg" href="/transfers/">See All Live Updates →</a>
+      <button class="btn-volt btn-lg" data-open-download type="button">Download App for Full Preview</button>
+    </div>
   </section>
 
-  <!-- Interactive SVG Motion Graphics Studio Bento -->
-  <section class="section" id="experience">
+  <!-- Interactive SVG Motion Graphics Studio Features -->
+  <section class="section" id="features" data-anim>
     <div class="section-head">
       <div>
         <span class="kicker">BUILT FOR DEADLINE DAY</span>
@@ -338,7 +344,7 @@
   </section>
 
   <!-- Dynamic Interactive Rumour Heat Lab -->
-  <section class="section" id="heat-lab">
+  <section class="section" id="heat-lab" data-anim>
     <div class="section-head">
       <div>
         <span class="kicker">INTERACTIVE PREVIEW</span>
@@ -370,14 +376,15 @@
   </section>
 
   <!-- Instagram Reels & Social Drops (@_transferpulse) -->
-  <section class="section" id="reels">
+  <section class="section" id="reels" data-anim>
     <div class="section-head">
       <div>
-        <span class="kicker">DAILY DROPS · @_TRANSFERPULSE</span>
+        <span class="kicker">LEARN EVERYTHING ABOUT TRANSFERS · DAILY DROPS</span>
         <h2 class="section-title">Watch the Transfer Pulse.</h2>
+        <p class="section-lead" style="margin-top:10px;">From how hidden rumours leak to release clauses and market values—fast 15-second explainers for every football fan.</p>
       </div>
       <a class="btn-ghost" href="https://www.instagram.com/_transferpulse/" target="_blank" rel="noopener">
-        Follow on Instagram →
+        Follow @_transferpulse →
       </a>
     </div>
 
@@ -427,18 +434,18 @@
   </section>
 
   <!-- Signature Gradient Full-Bleed CTA Stage -->
-  <section class="section">
+  <section class="section" data-anim>
     <div class="cta-banner">
       <img src="assets/img/hero_match_night.jpg" alt="Night stadium lights" />
       <div class="cta-gradient-glow" aria-hidden="true"></div>
       <div class="cta-inner">
-        <span class="kicker">COMING TO iOS &amp; ANDROID</span>
+        <span class="kicker">100% FREE · NO LOGIN · iOS &amp; ANDROID</span>
         <h2>FEEL EVERY MOVE <span class="volt-grad">FIRST.</span></h2>
-        <p>Zero login. Zero clickbait. Follow <strong>@_transferpulse</strong> for daily transfer drops and instant launch access.</p>
+        <p>Original verified transfer updates, live Heat % radar, and Top 5 tables—made for every football fan. Join <strong>@_transferpulse</strong> for launch access.</p>
         <div class="hero-ctas" style="justify-content:center;">
-          <a class="btn-volt btn-lg" href="https://www.instagram.com/_transferpulse/" target="_blank" rel="noopener">
+          <button class="btn-volt btn-lg" data-open-download type="button">
             Download App · Join Launch
-          </a>
+          </button>
         </div>
       </div>
     </div>
@@ -484,6 +491,20 @@
     </div>
   </footer>
 
-  <script src="app.js?v=3"></script>
+  <!-- Download Confirmation Modal -->
+  <div class="modal-backdrop" id="download-modal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button class="modal-close" id="modal-close" type="button" aria-label="Close">×</button>
+      <span class="kicker">TRANSFER PULSE · iOS &amp; ANDROID</span>
+      <h3 id="modal-title">Unlock the Full Live App Experience.</h3>
+      <p>Transfer Pulse is rolling out to the App Store &amp; Google Play. Follow <strong>@_transferpulse</strong> for instant launch download links and daily verified transfer drops—100% free, no login needed.</p>
+      <div class="modal-actions">
+        <a class="btn-volt btn-lg" href="https://www.instagram.com/_transferpulse/" target="_blank" rel="noopener">Continue to @_transferpulse →</a>
+        <button class="btn-ghost" id="modal-cancel" type="button">Maybe Later</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js?v=4"></script>
 </body>
 </html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Football Transfers &amp; Verified Rumours — Transfer Pulse</title>
+  <meta name="description" content="Real-time verified football transfer news, Rumour Heat % scores, and confirmed deals across Europe's Top 5 leagues. Free, no login required." />
+  <link rel="icon" type="image/svg+xml" href="../assets/logo.svg" />
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+  <link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles.css?v=4" />
+</head>
+<body>
+
+  <nav class="nav" aria-label="Primary">
+    <a class="brand" href="/">
+      <img src="../assets/logo.svg" alt="Transfer Pulse logo" />
+      <span class="brand-name">TRANSFER PULSE</span>
+    </a>
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/transfers/" class="active">Live Updates</a>
+      <a href="/#features">Features</a>
+      <a href="/#reels">Reels</a>
+    </div>
+    <div class="nav-actions">
+      <a class="icon-btn" href="https://www.instagram.com/_transferpulse/" target="_blank" rel="noopener" aria-label="Follow @_transferpulse on Instagram">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+      </a>
+      <button class="btn-volt" data-open-download type="button">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+        Download App
+      </button>
+    </div>
+  </nav>
+
+  <main class="section" style="padding-top:136px;">
+    <div class="section-head" data-anim>
+      <div>
+        <span class="kicker">VERIFIED FOOTBALL WIRE · AUTO-UPDATED</span>
+        <h1 class="section-title">Live Transfers &amp; <span class="volt-grad">Rumour Heat.</span></h1>
+        <p class="section-lead" style="margin-top:12px;">Real-time stories from trusted football publishers—scored automatically so every fan can spot genuine moves fast.</p>
+      </div>
+      <div class="feed-controls" role="tablist" aria-label="Filter live transfer feed">
+        <button class="filter-pill active" data-filter="all" type="button">All Updates</button>
+        <button class="filter-pill" data-filter="hot" type="button">Hot Rumours</button>
+        <button class="filter-pill" data-filter="done" type="button">Confirmed Deals</button>
+      </div>
+    </div>
+
+    <div class="visual-feed-grid" id="live-feed-grid" data-limit="9" data-base="../">
+      <div class="feed-skeleton">Loading verified transfer wire...</div>
+      <div class="feed-skeleton">Scoring Rumour Heat %...</div>
+      <div class="feed-skeleton">Connecting to trusted sports feeds...</div>
+    </div>
+
+    <!-- App Download Gate Card -->
+    <div class="cta-banner" style="margin-top:64px;" data-anim>
+      <img src="../assets/img/hero_match_night.jpg" alt="Night stadium lights" />
+      <div class="cta-gradient-glow" aria-hidden="true"></div>
+      <div class="cta-inner">
+        <span class="kicker">FULL ACCESS IN THE APP · 100% FREE · NO LOGIN</span>
+        <h2>UNLOCK THE FULL <span class="volt-grad">TRANSFER RADAR.</span></h2>
+        <p>Get instant club push alerts, full 2,649+ player profiles, Top 5 league tables, and 4K matchday wallpapers inside Transfer Pulse.</p>
+        <div class="hero-ctas" style="justify-content:center;">
+          <button class="btn-volt btn-lg" data-open-download type="button">Download Transfer Pulse →</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div class="footer-brand-col">
+          <a class="brand" href="/">
+            <img src="../assets/logo.svg" alt="Transfer Pulse logo" />
+            <span class="brand-name">TRANSFER PULSE</span>
+          </a>
+          <p class="footer-tagline">Verified football transfer rumours, automated Heat % radar, and Top 5 European league standings.</p>
+          <a class="ppa-badge" href="https://proplayapps.com/" target="_blank" rel="noopener">
+            <img src="../assets/ppa-logo.png" alt="ProPlayApps logo" />
+            <span>A product by <strong>ProPlayApps</strong></span>
+          </a>
+        </div>
+        <div class="footer-nav-col">
+          <div class="footer-col-title">Legal &amp; Support</div>
+          <a href="/privacy-policy/">Privacy Policy</a>
+          <a href="/terms/">Terms &amp; Conditions</a>
+          <a href="/support/">Support &amp; Contact</a>
+          <a href="mailto:info@proplayapps.com">info@proplayapps.com</a>
+        </div>
+        <div class="footer-nav-col">
+          <div class="footer-col-title">Community</div>
+          <a href="https://www.instagram.com/_transferpulse/" target="_blank" rel="noopener">Instagram (@_transferpulse)</a>
+          <a href="https://proplayapps.com/" target="_blank" rel="noopener">ProPlayApps Studio</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p class="footer-copy">© 2026 <a href="https://proplayapps.com/" target="_blank" rel="noopener">ProPlayApps</a> · Transfer Pulse. All rights reserved.</p>
+        <p class="disclaimer-compact">
+          <strong>Unofficial App Disclaimer:</strong> Transfer Pulse is an independent football companion by ProPlayApps and is not affiliated with or endorsed by FIFA, UEFA, any league, club, or player. Names are used for editorial identification only; Rumour Heat % scores are automated media-activity indicators, not betting or financial advice.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Download Confirmation Modal -->
+  <div class="modal-backdrop" id="download-modal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button class="modal-close" id="modal-close" type="button" aria-label="Close">×</button>
+      <span class="kicker">TRANSFER PULSE · iOS &amp; ANDROID</span>
+      <h3 id="modal-title">Get the Full Live App Experience.</h3>
+      <p>Transfer Pulse is rolling out to the App Store &amp; Google Play. Follow <strong>@_transferpulse</strong> for instant launch download links and daily verified transfer drops—100% free, no login needed.</p>
+      <div class="modal-actions">
+        <a class="btn-volt btn-lg" href="https://www.instagram.com/_transferpulse/" target="_blank" rel="noopener">Continue to @_transferpulse →</a>
+        <button class="btn-ghost" id="modal-cancel" type="button">Maybe Later</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../app.js?v=4"></script>
+</body>
+</html>

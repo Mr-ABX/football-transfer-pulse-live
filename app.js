@@ -196,12 +196,14 @@
   function renderFeedGrid() {
     const grid = document.getElementById('live-feed-grid');
     if (!grid) return;
+    const limit = Number(grid.dataset.limit) || 6;
+    const base = grid.dataset.base || '';
     const filtered = activeFilter === 'all' ? liveItems : liveItems.filter(i => i.tag === activeFilter);
-    const list = (filtered.length ? filtered : liveItems).slice(0, 6);
+    const list = (filtered.length ? filtered : liveItems).slice(0, limit);
 
     grid.innerHTML = list.map((it, idx) => `
       <a class="vfeed-card" href="${it.link}" target="_blank" rel="noopener">
-        <img src="${CARD_IMGS[idx % CARD_IMGS.length]}" alt="" />
+        <img src="${base}${CARD_IMGS[idx % CARD_IMGS.length]}" alt="" />
         <div class="vfeed-scrim"></div>
         <div class="vfeed-top">
           <span class="app-heat-pill">${it.heat}% ${it.tag === 'done' ? 'DEAL' : 'HOT'}</span>
@@ -211,7 +213,7 @@
           <h3>${it.title}</h3>
           <div class="app-heat-bar"><div class="app-heat-fill" style="width:${it.heat}%"></div></div>
           <div class="vfeed-meta">
-            <span>AUTO HEAT SIGNAL</span>
+            <span>VERIFIED SIGNAL</span>
             <span class="volt-txt">OPEN →</span>
           </div>
         </div>
@@ -358,6 +360,45 @@
       loadStandings(btn.dataset.league);
     });
   });
+
+  // Smooth Entrance Animations
+  const animEls = document.querySelectorAll('[data-anim]');
+  if ('IntersectionObserver' in window && animEls.length) {
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('in-view');
+          obs.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.05, rootMargin: '0px 0px -30px 0px' });
+    animEls.forEach(el => obs.observe(el));
+    // Safety fallback so hero/above-fold always shows immediately
+    setTimeout(() => animEls.forEach(el => {
+      if (el.getBoundingClientRect().top < window.innerHeight * 1.1) el.classList.add('in-view');
+    }), 120);
+  } else {
+    animEls.forEach(el => el.classList.add('in-view'));
+  }
+
+  // Download Confirmation Modal
+  const modal = document.getElementById('download-modal');
+  const closeModal = () => {
+    if (!modal) return;
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+  };
+  document.querySelectorAll('[data-open-download]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (!modal) return;
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+    });
+  });
+  document.getElementById('modal-close')?.addEventListener('click', closeModal);
+  document.getElementById('modal-cancel')?.addEventListener('click', closeModal);
+  modal?.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
   loadLiveFeeds();
   loadStandings('eng.1');
