@@ -1,5 +1,5 @@
 (() => {
-  // 1. Live 60fps Canvas Motion Backdrop (Obsidian Night Stadium + Volt Floodlight Beams)
+  // 1. Interactive Stadium Particle & Pitch Overlay Canvas (layered over stadium photo + mesh gradients)
   const canvas = document.getElementById('hero-canvas');
   if (canvas) {
     const ctx = canvas.getContext('2d');
@@ -17,16 +17,16 @@
 
     function initParticles() {
       particles.length = 0;
-      const count = Math.min(48, Math.max(24, Math.floor(w / 32)));
+      const count = Math.min(44, Math.max(20, Math.floor(w / 34)));
       for (let i = 0; i < count; i++) {
         particles.push({
           x: Math.random() * w,
           y: Math.random() * h,
-          r: 1 + Math.random() * 2.2,
+          r: 1 + Math.random() * 2,
           vx: (Math.random() - 0.5) * 0.25,
-          vy: -0.15 - Math.random() * 0.35,
-          a: 0.15 + Math.random() * 0.45,
-          volt: Math.random() > 0.55
+          vy: -0.16 - Math.random() * 0.35,
+          a: 0.2 + Math.random() * 0.45,
+          volt: Math.random() > 0.45
         });
       }
     }
@@ -35,39 +35,17 @@
     initParticles();
     window.addEventListener('resize', () => { resize(); initParticles(); });
 
-    let t = 0;
     function draw() {
-      t += 0.008;
-      ctx.fillStyle = '#070A0F';
-      ctx.fillRect(0, 0, w, h);
+      ctx.clearRect(0, 0, w, h);
 
-      // Subtle animated stadium floodlight beams
-      const beams = [
-        { x: w * 0.18 + Math.sin(t) * 50, y: -40, r: Math.max(w, h) * 0.55, c: 'rgba(198, 244, 50, 0.085)' },
-        { x: w * 0.82 + Math.cos(t * 0.8) * 60, y: h * 0.15, r: Math.max(w, h) * 0.5, c: 'rgba(56, 130, 246, 0.08)' },
-        { x: w * 0.52, y: h * 0.85, r: Math.max(w, h) * 0.45, c: 'rgba(198, 244, 50, 0.05)' }
-      ];
-      beams.forEach(b => {
-        const g = ctx.createRadialGradient(b.x, b.y, 10, b.x, b.y, b.r);
-        g.addColorStop(0, b.c);
-        g.addColorStop(1, 'rgba(7, 10, 15, 0)');
-        ctx.fillStyle = g;
-        ctx.fillRect(0, 0, w, h);
-      });
-
-      // Faint architectural pitch grid lines
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.032)';
+      // Faint architectural pitch circle
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.045)';
       ctx.lineWidth = 1;
-      const cx = w * 0.5, cy = h * 0.52;
+      const cx = w * 0.52, cy = h * 0.52;
       ctx.beginPath();
-      ctx.arc(cx, cy, Math.min(w, h) * 0.24, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(0, cy);
-      ctx.lineTo(w, cy);
+      ctx.arc(cx, cy, Math.min(w, h) * 0.26, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Floating stadium light particles
       particles.forEach(p => {
         if (!prefersReduced) {
           p.x += p.vx;
@@ -78,7 +56,7 @@
         }
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = p.volt ? `rgba(198, 244, 50, ${p.a})` : `rgba(210, 224, 245, ${p.a * 0.6})`;
+        ctx.fillStyle = p.volt ? `rgba(198, 244, 50, ${p.a})` : `rgba(225, 236, 252, ${p.a * 0.65})`;
         ctx.fill();
       });
 
@@ -87,7 +65,30 @@
     draw();
   }
 
-  // 2. Fallback Live Data (Used immediately if RSS/ESPN APIs are offline)
+  // Subtle 3D mouse tilt on hero iPhone
+  const hero = document.getElementById('hero');
+  const phone = document.getElementById('hero-phone');
+  if (hero && phone && window.innerWidth > 1024) {
+    hero.addEventListener('mousemove', e => {
+      const rect = hero.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      phone.style.transform = `perspective(1000px) rotateY(${x * 9}deg) rotateX(${-y * 7}deg)`;
+    });
+    hero.addEventListener('mouseleave', () => {
+      phone.style.transform = 'perspective(1000px) rotateY(0deg) rotateX(0deg)';
+    });
+  }
+
+  const CARD_IMGS = [
+    'assets/img/news_striker_action.jpg',
+    'assets/img/article_corner_pitch.jpg',
+    'assets/img/news_stadium_crowd.jpg',
+    'assets/img/wall_floodlights.jpg',
+    'assets/img/wall_pitch_drone.jpg',
+    'assets/img/wall_stadium_night.jpg'
+  ];
+
   const FALLBACK_ITEMS = [
     {
       title: 'Premier League clubs monitor January striker options as winter window nears',
@@ -96,8 +97,7 @@
       heat: 84,
       tag: 'hot',
       time: 'Live',
-      link: 'https://www.skysports.com/football/transfer-news',
-      img: 'assets/img/news_striker_action.jpg'
+      link: 'https://www.skysports.com/football/transfer-news'
     },
     {
       title: 'European giants step up scouting race for Eredivisie teenage defender',
@@ -106,8 +106,7 @@
       heat: 76,
       tag: 'hot',
       time: 'Live',
-      link: 'https://www.bbc.com/sport/football/transfers',
-      img: 'assets/img/article_corner_pitch.jpg'
+      link: 'https://www.bbc.com/sport/football/transfers'
     },
     {
       title: 'Midfield contract extensions and confirmed squad renewals across Top 5 leagues',
@@ -116,16 +115,18 @@
       heat: 68,
       tag: 'done',
       time: 'Live',
-      link: 'https://talksport.com/football/',
-      img: 'assets/img/news_stadium_crowd.jpg'
+      link: 'https://talksport.com/football/'
     }
   ];
 
-  const STAGE_IMGS = [
-    'assets/img/news_striker_action.jpg',
-    'assets/img/article_corner_pitch.jpg',
-    'assets/img/news_stadium_crowd.jpg'
-  ];
+  function truncate(text, max = 155) {
+    const clean = (text || '').replace(/\s+/g, ' ').trim();
+    return clean.length > max ? clean.slice(0, max - 1).trimEnd() + '…' : clean;
+  }
+
+  function isBlockedHeadline(title) {
+    return /\b(bet|bets|betting|odds|tips|accumulator|bookmaker|casino|gambling|died|dies|obituary|tribute)\b/i.test(title);
+  }
 
   function scoreHeat(title, source) {
     const t = title.toLowerCase();
@@ -148,15 +149,6 @@
     if (diffMin < 60) return `${diffMin}m ago`;
     const h = Math.floor(diffMin / 60);
     return h < 24 ? `${h}h ago` : `${Math.floor(h / 24)}d ago`;
-  }
-
-  function truncate(text, max = 165) {
-    const clean = (text || '').replace(/\s+/g, ' ').trim();
-    return clean.length > max ? clean.slice(0, max - 1).trimEnd() + '…' : clean;
-  }
-
-  function isBlockedHeadline(title) {
-    return /\b(bet|bets|betting|odds|tips|accumulator|bookmaker|casino|gambling|died|dies|obituary|tribute)\b/i.test(title);
   }
 
   let liveItems = [...FALLBACK_ITEMS];
@@ -204,26 +196,23 @@
   function renderFeedGrid() {
     const grid = document.getElementById('live-feed-grid');
     if (!grid) return;
-    const filtered = activeFilter === 'all'
-      ? liveItems
-      : liveItems.filter(i => i.tag === activeFilter);
+    const filtered = activeFilter === 'all' ? liveItems : liveItems.filter(i => i.tag === activeFilter);
     const list = (filtered.length ? filtered : liveItems).slice(0, 6);
 
-    grid.innerHTML = list.map(it => `
-      <a class="feed-card" href="${it.link}" target="_blank" rel="noopener">
-        <div>
-          <div class="feed-card-top">
-            <span class="app-heat-pill">${it.heat}% ${it.tag === 'done' ? 'DEAL' : 'HOT'}</span>
-            <span class="feed-src">${it.source.toUpperCase()} · ${it.time}</span>
-          </div>
-          <h3 style="margin-top:12px;">${it.title}</h3>
-          <p style="margin-top:8px;">${it.desc}</p>
+    grid.innerHTML = list.map((it, idx) => `
+      <a class="vfeed-card" href="${it.link}" target="_blank" rel="noopener">
+        <img src="${CARD_IMGS[idx % CARD_IMGS.length]}" alt="" />
+        <div class="vfeed-scrim"></div>
+        <div class="vfeed-top">
+          <span class="app-heat-pill">${it.heat}% ${it.tag === 'done' ? 'DEAL' : 'HOT'}</span>
+          <span class="app-src-pill">${it.source.toUpperCase()} · ${it.time}</span>
         </div>
-        <div>
+        <div class="vfeed-bottom">
+          <h3>${it.title}</h3>
           <div class="app-heat-bar"><div class="app-heat-fill" style="width:${it.heat}%"></div></div>
-          <div class="feed-card-foot" style="margin-top:12px;">
-            <span>Automated Heat Signal</span>
-            <span class="volt-txt">Read Source →</span>
+          <div class="vfeed-meta">
+            <span>AUTO HEAT SIGNAL</span>
+            <span class="volt-txt">OPEN →</span>
           </div>
         </div>
       </a>
@@ -262,7 +251,7 @@
       if (nEl) nEl.textContent = `${s.heat}%`;
       if (fEl) fEl.style.width = `${s.heat}%`;
       if (sumEl) sumEl.textContent = s.desc;
-      if (imgEl) imgEl.src = STAGE_IMGS[idx % STAGE_IMGS.length];
+      if (imgEl) imgEl.src = CARD_IMGS[idx % CARD_IMGS.length];
       if (srcEl) {
         srcEl.innerHTML = `
           <span class="source-pill">${s.source}</span>
@@ -308,7 +297,7 @@
             const rawDesc = (it.description || '').replace(/<[^>]+>/g, ' ').trim();
             merged.push({
               title,
-              desc: truncate(rawDesc || 'Live football update sourced directly from public sports feeds.', 165),
+              desc: truncate(rawDesc || 'Live football update sourced directly from public sports feeds.', 155),
               source: res.value.name,
               heat: scoreHeat(title, res.value.name),
               tag: classifyTag(title),
@@ -327,12 +316,10 @@
         renderFeedGrid();
         renderHeatLab(liveItems);
       }
-    } catch (_) {
-      // Keep fallback cleanly
-    }
+    } catch (_) {}
   }
 
-  // 3. Live Top 5 League Standings (ESPN Free Public Soccer API)
+  // Live Top 5 League Standings (ESPN Free Public Soccer API)
   const STANDINGS_FALLBACK = [
     { pos: 1, name: 'Liverpool', gp: 15, pts: 36 },
     { pos: 2, name: 'Chelsea', gp: 16, pts: 34 },
@@ -371,13 +358,6 @@
       loadStandings(btn.dataset.league);
     });
   });
-
-  // 4. Scroll Reveal Observer
-  const observer = new IntersectionObserver(
-    entries => entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }),
-    { threshold: 0.04, rootMargin: '0px 0px -20px 0px' }
-  );
-  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
   loadLiveFeeds();
   loadStandings('eng.1');

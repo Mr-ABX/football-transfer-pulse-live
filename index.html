@@ -6,10 +6,12 @@
   <title>Transfer Pulse — Live Football Transfers, Rumour Heat % &amp; Top 5 Tables</title>
   <meta name="description" content="Track live football transfers, automated Rumour Heat %, market values, and Top 5 European league standings in one fast dark-mode app by ProPlayApps. Zero login. 100% free." />
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+  <link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&display=swap" rel="stylesheet" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=2" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body>
 
@@ -17,7 +19,7 @@
   <nav class="nav" aria-label="Primary">
     <a class="brand" href="/">
       <img src="assets/logo.svg" alt="Transfer Pulse logo" />
-      <span class="brand-name">Transfer Pulse</span>
+      <span class="brand-name">TRANSFER PULSE</span>
     </a>
     <div class="nav-actions">
       <a class="icon-btn" href="https://www.instagram.com/_transferpulse/" target="_blank" rel="noopener" aria-label="Follow @_transferpulse on Instagram" title="Follow @_transferpulse on Instagram">
@@ -38,8 +40,10 @@
     </div>
   </nav>
 
-  <!-- Live 60fps Canvas Motion Hero + Exact Figma Phone Mockup -->
+  <!-- Rich Layered Studio Hero (Stadium Photo + Signature Volt Gradients + Live Motion Canvas + Figma Phone) -->
   <header class="hero" id="hero">
+    <img class="hero-bg-photo" src="assets/img/hero_match_night.jpg" alt="" aria-hidden="true" />
+    <div class="hero-mesh" aria-hidden="true"></div>
     <canvas id="hero-canvas" class="hero-canvas" aria-hidden="true"></canvas>
     <div class="hero-vignette" aria-hidden="true"></div>
 
@@ -50,7 +54,7 @@
           LIVE TRANSFER RADAR · ZERO LOGIN
         </div>
         <h1 class="hero-title">
-          Signal Over <span class="volt">Noise.</span>
+          SIGNAL<br />OVER <span class="volt-grad">NOISE.</span>
         </h1>
         <p class="hero-sub">
           Track breaking football transfers, live <strong>Rumour Heat %</strong>, and Top 5 European league standings in one razor-fast dark-mode companion.
@@ -101,7 +105,6 @@
           <div class="iphone-btn-pwr"></div>
 
           <div class="iphone-screen">
-            <!-- iOS Status Bar + Dynamic Island -->
             <div class="ios-status">
               <span class="ios-time">9:41</span>
               <div class="ios-island"></div>
@@ -111,7 +114,6 @@
               </div>
             </div>
 
-            <!-- App Header -->
             <div class="app-pad">
               <div class="app-header">
                 <div class="app-brand">
@@ -126,13 +128,11 @@
                 </div>
               </div>
 
-              <!-- Transfer Window Strip -->
               <div class="app-strip">
                 <span class="app-strip-dot"></span>
                 <span>TRANSFER RADAR · AUTO-UPDATED</span>
               </div>
 
-              <!-- Hero Featured Card (Live-populated) -->
               <div class="app-hero-card">
                 <img id="phone-hero-img" src="assets/img/news_striker_action.jpg" alt="Featured transfer story" />
                 <div class="app-hero-scrim">
@@ -147,7 +147,6 @@
                 </div>
               </div>
 
-              <!-- Transfer Radar List (Live-populated) -->
               <div class="app-section-label">
                 <span>TRANSFER RADAR</span>
                 <span class="volt-txt">LIVE FEED</span>
@@ -163,7 +162,6 @@
               </div>
             </div>
 
-            <!-- Exact Figma 5-Tab Bottom Bar (with Jersey Kit Icon) -->
             <div class="app-tabbar" aria-hidden="true">
               <div class="app-tab active">
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
@@ -174,7 +172,6 @@
                 <span>News</span>
               </div>
               <div class="app-tab">
-                <!-- Jersey Kit Icon -->
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>
                 <span>Players</span>
               </div>
@@ -204,9 +201,9 @@
     </div>
   </div>
 
-  <!-- Live Transfer Pulse Feed (Auto-Updating via Public RSS APIs) -->
+  <!-- Visual-First Live Transfer Wire (Photo Cards, Zero Text Walls) -->
   <section class="section" id="live-feed">
-    <div class="section-head reveal">
+    <div class="section-head">
       <div>
         <span class="kicker">LIVE AUTO-UPDATING WIRE</span>
         <h2 class="section-title">Today’s Transfer Pulse.</h2>
@@ -214,48 +211,70 @@
       <div class="feed-controls" role="tablist" aria-label="Filter live transfer feed">
         <button class="filter-pill active" data-filter="all" type="button">All Live</button>
         <button class="filter-pill" data-filter="hot" type="button">Hot Rumours</button>
-        <button class="filter-pill" data-filter="done" type="button">Confirmed / Deals</button>
+        <button class="filter-pill" data-filter="done" type="button">Confirmed Deals</button>
       </div>
     </div>
 
-    <div class="live-feed-grid" id="live-feed-grid">
+    <div class="visual-feed-grid" id="live-feed-grid">
       <div class="feed-skeleton">Loading live football transfer wire...</div>
       <div class="feed-skeleton">Scoring Rumour Heat %...</div>
       <div class="feed-skeleton">Connecting to sports sources...</div>
     </div>
   </section>
 
-  <!-- Visual-First Studio Bento Grid (with Live ESPN Standings API) -->
+  <!-- Interactive SVG Motion Graphics Studio Bento -->
   <section class="section" id="experience">
-    <div class="section-head reveal">
+    <div class="section-head">
       <div>
         <span class="kicker">BUILT FOR DEADLINE DAY</span>
-        <h2 class="section-title">Everything fans check. <br />Nothing that wastes time.</h2>
+        <h2 class="section-title">Everything fans check.<br />Nothing that wastes time.</h2>
       </div>
       <p class="section-lead">
-        Dark-mode obsidian glass, automated rumour scoring, and real-time league standings—crafted to feel instant from the first tap.
+        Interactive rumour radar, live league tables, and 4K matchday visuals—engineered to feel fast from the first tap.
       </p>
     </div>
 
     <div class="bento">
-      <article class="bento-card span-7 reveal">
+      <!-- Card 1: Animated SVG Radar Sweep + Live Heat Score -->
+      <article class="bento-card span-7">
         <img class="bg-img" src="assets/img/news_striker_action.jpg" alt="Football match action" />
         <div class="scrim"></div>
-        <div class="mini-widget">
-          <div class="font-mono widget-kicker">TIER 1–3 SOURCE SIGNAL</div>
-          <div class="widget-row-between">
-            <strong>Rumour Heat Index</strong>
-            <span class="font-mono volt-txt" id="bento-heat-val">84% HOT</span>
+        <div class="bento-visual-stage">
+          <div class="radar-widget">
+            <svg class="radar-svg" viewBox="0 0 160 160" aria-hidden="true">
+              <circle cx="80" cy="80" r="68" fill="none" stroke="rgba(198,244,50,0.18)" stroke-width="1" />
+              <circle cx="80" cy="80" r="46" fill="none" stroke="rgba(198,244,50,0.22)" stroke-width="1" stroke-dasharray="4 4" />
+              <circle cx="80" cy="80" r="24" fill="none" stroke="rgba(198,244,50,0.3)" stroke-width="1" />
+              <line x1="12" y1="80" x2="148" y2="80" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
+              <line x1="80" y1="12" x2="80" y2="148" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
+              <g class="radar-sweep">
+                <path d="M80,80 L80,12 A68,68 0 0,1 142,52 Z" fill="url(#radarGrad)" />
+                <line x1="80" y1="80" x2="80" y2="12" stroke="#C6F432" stroke-width="2" />
+              </g>
+              <circle class="radar-blip" cx="114" cy="48" r="4.5" fill="#C6F432" />
+              <circle class="radar-blip b2" cx="52" cy="108" r="3.5" fill="#C6F432" />
+              <defs>
+                <linearGradient id="radarGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="rgba(198,244,50,0.42)" />
+                  <stop offset="100%" stop-color="rgba(198,244,50,0)" />
+                </linearGradient>
+              </defs>
+            </svg>
+            <div class="radar-readout">
+              <span class="font-mono widget-kicker">LIVE SIGNAL</span>
+              <div class="radar-score" id="bento-heat-val">84% HOT</div>
+              <div class="app-heat-bar" style="height:6px; margin-top:8px;"><div class="app-heat-fill" id="bento-heat-bar" style="width:84%;"></div></div>
+            </div>
           </div>
-          <div class="app-heat-bar" style="height:7px; margin-top:10px;"><div class="app-heat-fill" id="bento-heat-bar" style="width:84%;"></div></div>
         </div>
         <div class="bento-content">
           <h3>Spot Fake Rumours in 5s</h3>
-          <p>Every headline is scored automatically by media velocity and journalist tier—separating real talks from clickbait noise.</p>
+          <p>Animated media velocity scoring separates credible Tier 1–3 reporting from pure agent noise.</p>
         </div>
       </article>
 
-      <article class="bento-card span-5 reveal">
+      <!-- Card 2: Live Top 5 Standings (ESPN API) -->
+      <article class="bento-card span-5">
         <img class="bg-img" src="assets/img/wall_pitch_drone.jpg" alt="Aerial football pitch" />
         <div class="scrim"></div>
         <div class="mini-widget">
@@ -276,49 +295,56 @@
         </div>
       </article>
 
-      <article class="bento-card span-5 reveal">
+      <!-- Card 3: Animated SVG Transfer Arc + Player Search -->
+      <article class="bento-card span-5">
         <img class="bg-img" src="assets/img/wall_floodlights.jpg" alt="Stadium floodlights" />
         <div class="scrim"></div>
         <div class="mini-widget">
-          <div class="font-mono" style="font-size:11px; color:var(--muted);">Search 2,649+ players...</div>
-          <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+          <svg class="arc-svg" viewBox="0 0 280 76" aria-hidden="true">
+            <path id="transfer-arc" d="M 28 58 Q 140 4 252 58" fill="none" stroke="rgba(198,244,50,0.35)" stroke-width="2" stroke-dasharray="5 5" />
+            <circle cx="28" cy="58" r="7" fill="#161D2A" stroke="#C6F432" stroke-width="2" />
+            <circle cx="252" cy="58" r="7" fill="#C6F432" />
+            <circle class="arc-runner" r="4.5" fill="#C6F432">
+              <animateMotion dur="2.6s" repeatCount="indefinite" path="M 28 58 Q 140 4 252 58" />
+            </circle>
+          </svg>
+          <div style="display:flex; gap:8px; margin-top:6px; flex-wrap:wrap;">
             <span class="source-pill">Yamal · €200M+</span>
             <span class="source-pill">Haaland · €200M+</span>
+            <span class="source-pill">2,649+ Players</span>
           </div>
         </div>
         <div class="bento-content">
           <h3>Instant Player Search</h3>
-          <p>Bios, clubs, market valuations, and live transfer radar—zero sign-up wall.</p>
+          <p>Bios, clubs, market valuations, and live transfer paths—zero sign-up wall.</p>
         </div>
       </article>
 
-      <article class="bento-card span-7 reveal">
+      <!-- Card 4: Interactive Fanned 4K Wallpaper Stack -->
+      <article class="bento-card span-7 wallpaper-card">
         <img class="bg-img" src="assets/img/wall_stadium_night.jpg" alt="Stadium at night" />
         <div class="scrim"></div>
-        <div class="mini-widget" style="display:flex; align-items:center; gap:14px;">
-          <img src="assets/img/wall_ball_turf.jpg" alt="Matchday wallpaper preview" style="width:56px; height:84px; object-fit:cover; border-radius:10px; border:1px solid var(--border-volt);" />
-          <div>
-            <div class="font-mono widget-kicker">DARK MODE · 4K WALLPAPERS</div>
-            <strong style="font-size:15px;">Matchday Lock-Screens</strong>
-            <div style="font-size:12.5px; color:var(--muted); margin-top:2px;">Obsidian + Volt club visuals inside the app.</div>
-          </div>
+        <div class="wallpaper-fan" aria-hidden="true">
+          <img class="fan-card f1" src="assets/img/wall_floodlights.jpg" alt="" />
+          <img class="fan-card f2" src="assets/img/wall_ball_turf.jpg" alt="" />
+          <img class="fan-card f3" src="assets/img/wall_stadium_night.jpg" alt="" />
         </div>
         <div class="bento-content">
-          <h3>Your Club. Your Pulse.</h3>
-          <p>Pin your favourite star and club locally on device—no account, no spam, instant dark mode.</p>
+          <h3>4K Matchday Wallpapers</h3>
+          <p>Pin your club locally and unlock custom Obsidian + Volt lock-screens inside the app.</p>
         </div>
       </article>
     </div>
   </section>
 
   <!-- Dynamic Interactive Rumour Heat Lab -->
-  <section class="section reveal" id="heat-lab">
+  <section class="section" id="heat-lab">
     <div class="section-head">
       <div>
         <span class="kicker">INTERACTIVE PREVIEW</span>
         <h2 class="section-title">Test the Rumour Heat Engine.</h2>
       </div>
-      <p class="section-lead">Tap any live storyline below to see how Transfer Pulse scores momentum and source reliability automatically.</p>
+      <p class="section-lead">Tap any live storyline to see how Transfer Pulse scores momentum and source reliability.</p>
     </div>
 
     <div class="heat-lab">
@@ -329,11 +355,11 @@
         <div class="heat-stage-inner">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
             <span class="app-heat-pill" id="heat-status">HOT · LIVE SIGNAL</span>
-            <span class="font-mono" style="font-size:11px; color:var(--muted);">AUTOMATED EDITORIAL SCORE</span>
+            <span class="font-mono" style="font-size:11px; color:var(--muted);">AUTOMATED SCORE</span>
           </div>
           <div>
             <div class="big-heat-num" id="heat-num">78%</div>
-            <h3 class="font-display" id="heat-title" style="font-size:26px; margin-top:6px;">Loading live story...</h3>
+            <h3 id="heat-title" style="font-size:25px; margin-top:6px;">Loading live story...</h3>
             <div class="heat-meter-lg"><div class="heat-meter-lg-fill" id="heat-fill" style="width:78%;"></div></div>
             <p id="heat-summary" style="font-size:14.5px; color:#D2DCEB; line-height:1.55; margin-bottom:16px;"></p>
             <div class="source-pills" id="heat-sources"></div>
@@ -343,13 +369,71 @@
     </div>
   </section>
 
-  <!-- Final Full-Bleed CTA Stage -->
-  <section class="section reveal">
+  <!-- Instagram Reels & Social Drops (@_transferpulse) -->
+  <section class="section" id="reels">
+    <div class="section-head">
+      <div>
+        <span class="kicker">DAILY DROPS · @_TRANSFERPULSE</span>
+        <h2 class="section-title">Watch the Transfer Pulse.</h2>
+      </div>
+      <a class="btn-ghost" href="https://www.instagram.com/_transferpulse/" target="_blank" rel="noopener">
+        Follow on Instagram →
+      </a>
+    </div>
+
+    <div class="reels-grid">
+      <a class="reel-card" href="https://www.instagram.com/_transferpulse/" target="_blank" rel="noopener">
+        <img src="assets/img/news_striker_action.jpg" alt="How the Transfer Market Works Reel" />
+        <div class="reel-scrim">
+          <span class="reel-tag">REEL · 15S</span>
+          <div class="reel-play" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          </div>
+          <div>
+            <strong>How the Transfer Market Works</strong>
+            <span>@_transferpulse</span>
+          </div>
+        </div>
+      </a>
+
+      <a class="reel-card" href="https://www.instagram.com/_transferpulse/" target="_blank" rel="noopener">
+        <img src="assets/img/wall_floodlights.jpg" alt="Top 5 Market Values Reel" />
+        <div class="reel-scrim">
+          <span class="reel-tag">LEADERBOARD</span>
+          <div class="reel-play" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          </div>
+          <div>
+            <strong>Top 5 Most Valuable Players</strong>
+            <span>@_transferpulse</span>
+          </div>
+        </div>
+      </a>
+
+      <a class="reel-card" href="https://www.instagram.com/_transferpulse/" target="_blank" rel="noopener">
+        <img src="assets/img/article_corner_pitch.jpg" alt="How Hidden Rumours Leak Reel" />
+        <div class="reel-scrim">
+          <span class="reel-tag">RUMOUR HEAT %</span>
+          <div class="reel-play" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          </div>
+          <div>
+            <strong>How "Hidden" Rumours Leak</strong>
+            <span>@_transferpulse</span>
+          </div>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- Signature Gradient Full-Bleed CTA Stage -->
+  <section class="section">
     <div class="cta-banner">
       <img src="assets/img/hero_match_night.jpg" alt="Night stadium lights" />
+      <div class="cta-gradient-glow" aria-hidden="true"></div>
       <div class="cta-inner">
         <span class="kicker">COMING TO iOS &amp; ANDROID</span>
-        <h2>Feel Every Move First.</h2>
+        <h2>FEEL EVERY MOVE <span class="volt-grad">FIRST.</span></h2>
         <p>Zero login. Zero clickbait. Follow <strong>@_transferpulse</strong> for daily transfer drops and instant launch access.</p>
         <div class="hero-ctas" style="justify-content:center;">
           <a class="btn-volt btn-lg" href="https://www.instagram.com/_transferpulse/" target="_blank" rel="noopener">
@@ -360,14 +444,14 @@
     </div>
   </section>
 
-  <!-- Upgraded Store-Compliant Footer with ProPlayApps Attribution -->
+  <!-- Store-Compliant Footer with ProPlayApps Attribution -->
   <footer class="footer">
     <div class="footer-inner">
       <div class="footer-grid">
         <div class="footer-brand-col">
           <a class="brand" href="/">
             <img src="assets/logo.svg" alt="Transfer Pulse logo" />
-            <span class="brand-name">Transfer Pulse</span>
+            <span class="brand-name">TRANSFER PULSE</span>
           </a>
           <p class="footer-tagline">Live football transfer rumours, automated Heat % radar, and Top 5 European league standings.</p>
           <a class="ppa-badge" href="https://proplayapps.com/" target="_blank" rel="noopener">
@@ -381,6 +465,7 @@
           <a href="/privacy-policy/">Privacy Policy</a>
           <a href="/terms/">Terms &amp; Conditions</a>
           <a href="/support/">Support &amp; Contact</a>
+          <a href="mailto:info@proplayapps.com">info@proplayapps.com</a>
         </div>
 
         <div class="footer-nav-col">
@@ -399,6 +484,6 @@
     </div>
   </footer>
 
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
