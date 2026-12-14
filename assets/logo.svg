@@ -1,0 +1,67 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Top-Light to Bottom-Dark Matte Obsidian Depth Gradient (Matches Reference) -->
+    <radialGradient id="obsidianDepth" cx="50%" cy="18%" r="82%">
+      <stop offset="0%" stop-color="#19202B"/>
+      <stop offset="52%" stop-color="#0D1117"/>
+      <stop offset="100%" stop-color="#06080B"/>
+    </radialGradient>
+
+    <!-- Vertical Fade on Debossed Football Seams (Lighter Top -> Darker Bottom Depth) -->
+    <linearGradient id="seamFade" x1="256" y1="54" x2="256" y2="458" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#323D4F" stop-opacity="0.88"/>
+      <stop offset="55%" stop-color="#222A38" stop-opacity="0.62"/>
+      <stop offset="100%" stop-color="#121720" stop-opacity="0.22"/>
+    </linearGradient>
+
+    <!-- Subtle Rim Gradient (Crisp Uniform Visibility, Slightly Richer Top) -->
+    <linearGradient id="rimGrad" x1="256" y1="24" x2="256" y2="488" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3C475A"/>
+      <stop offset="55%" stop-color="#293242"/>
+      <stop offset="100%" stop-color="#222A38"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Matte Obsidian Squircle Base with Top-to-Bottom Depth Fade -->
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#obsidianDepth)"/>
+
+  <!-- Contained Football Seam Pattern with Depth Fade (Zero Edge Bleed) -->
+  <g stroke="url(#seamFade)" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round" fill="none">
+    <circle cx="256" cy="256" r="194"/>
+    <polygon points="256,184 324,234 298,314 214,314 188,234" fill="#0B0F15" fill-opacity="0.32"/>
+
+    <line x1="256" y1="184" x2="256" y2="114"/>
+    <line x1="324" y1="234" x2="386" y2="202"/>
+    <line x1="188" y1="234" x2="126" y2="202"/>
+    <line x1="298" y1="314" x2="338" y2="376"/>
+    <line x1="214" y1="314" x2="174" y2="376"/>
+
+    <path d="M192 80 L256 114 L320 80"/>
+    <path d="M192 80 L126 134 L126 202"/>
+    <path d="M320 80 L386 134 L386 202"/>
+    <path d="M126 202 L82 262 L106 340 L174 376"/>
+    <path d="M386 202 L430 262 L406 340 L338 376"/>
+    <path d="M174 376 L216 430 L296 430 L338 376"/>
+
+    <line x1="192" y1="80" x2="200" y2="70"/>
+    <line x1="320" y1="80" x2="312" y2="70"/>
+    <line x1="126" y1="134" x2="96" y2="146"/>
+    <line x1="386" y1="134" x2="416" y2="146"/>
+    <line x1="82" y1="262" x2="62" y2="262"/>
+    <line x1="430" y1="262" x2="450" y2="262"/>
+    <line x1="106" y1="340" x2="86" y2="352"/>
+    <line x1="406" y1="340" x2="426" y2="352"/>
+    <line x1="216" y1="430" x2="206" y2="443"/>
+    <line x1="296" y1="430" x2="306" y2="443"/>
+  </g>
+
+  <!-- Tight Interlocking Z-Touch Swap Arrows (Flat Square Tails on Both) -->
+  <!-- Top Volt Arrow: shaft y=188..224, bottom wing kisses center at y=296 -->
+  <path d="M126 188 H324 L276 140 L302 114 L394 206 L302 298 L276 272 L324 224 H126 V188 Z" fill="#C6F432"/>
+
+  <!-- Bottom White Arrow: shaft y=288..324, top wing kisses center at y=214 (creating tight Z negative space) -->
+  <path d="M386 288 H188 L236 240 L210 214 L118 306 L210 398 L236 372 L188 324 H386 V288 Z" fill="#F5F7FA"/>
+
+  <!-- Crisp Squircle Rim -->
+  <rect x="24" y="24" width="464" height="464" rx="112" stroke="url(#rimGrad)" stroke-width="5"/>
+</svg>
