@@ -203,7 +203,7 @@
 
     grid.innerHTML = list.map((it, idx) => `
       <a class="vfeed-card" href="${it.link}" target="_blank" rel="noopener">
-        <img src="${base}${CARD_IMGS[idx % CARD_IMGS.length]}" alt="" />
+        <img src="${base}${CARD_IMGS[idx % CARD_IMGS.length]}" alt="${it.title.replace(/"/g, '&quot;')} — ${it.source} football transfer update" loading="lazy" />
         <div class="vfeed-scrim"></div>
         <div class="vfeed-top">
           <span class="app-heat-pill">${it.heat}% ${it.tag === 'done' ? 'DEAL' : 'HOT'}</span>
